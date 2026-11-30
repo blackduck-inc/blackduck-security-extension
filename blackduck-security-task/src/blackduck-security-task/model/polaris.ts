@@ -32,6 +32,8 @@ export interface PolarisData extends AsyncMode {
   test?: Test;
   artifactToUpload?: string;
   container?: Container;
+  dummyParamOne?: string[];
+  dummyParamTwo?: string;
 }
 
 export interface Container {

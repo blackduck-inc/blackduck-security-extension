@@ -357,6 +357,24 @@
       "groupName": "polarisScanOptions"
     },
     {
+      "name": "polarisDummyParamOne",
+      "type": "string",
+      "label": "Dummy Param One",
+      "defaultValue": "",
+      "required": false,
+      "helpMarkDown": "Comma-separated string of values for the dummy parameter one. Example value: high,critical. Default is \"high,critical\". Only sent to Bridge CLI when set.",
+      "groupName": "polarisScanOptions"
+    },
+    {
+      "name": "polarisDummyParamTwo",
+      "type": "string",
+      "label": "Dummy Param Two",
+      "defaultValue": "",
+      "required": false,
+      "helpMarkDown": "String value for the dummy parameter two. Default is \"true\". Only sent to Bridge CLI when set.",
+      "groupName": "polarisScanOptions"
+    },
+    {
       "name": "polarisTestScaLocation",
       "type": "pickList",
       "label": "SCA Test Location",

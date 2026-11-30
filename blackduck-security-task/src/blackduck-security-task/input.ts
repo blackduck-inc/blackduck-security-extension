@@ -311,6 +311,16 @@ export const POLARIS_WAITFORSCAN = getInput(
   constants.POLARIS_WAITFORSCAN_KEY_CLASSIC_EDITOR,
   null,
 );
+export const POLARIS_DUMMY_PARAM_ONE = getDelimitedInput(
+  constants.POLARIS_DUMMY_PARAM_ONE_KEY,
+  constants.POLARIS_DUMMY_PARAM_ONE_KEY_CLASSIC_EDITOR,
+  null,
+);
+export const POLARIS_DUMMY_PARAM_TWO = getInput(
+  constants.POLARIS_DUMMY_PARAM_TWO_KEY,
+  constants.POLARIS_DUMMY_PARAM_TWO_KEY_CLASSIC_EDITOR,
+  null,
+);
 export const POLARIS_ASSESSMENT_MODE = getInputForPolarisAssessmentMode();
 
 export const POLARIS_ARTIFACTTOUPLOAD = getInput(

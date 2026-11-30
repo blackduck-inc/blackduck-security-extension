@@ -53,6 +53,8 @@ describe("Bridge CLI Tools Parameter test", () => {
             Object.defineProperty(inputs, 'POLARIS_FIXPR_FILTER_SEVERITIES', {value: []})
             Object.defineProperty(inputs, 'POLARIS_FIXPR_FILTER_ISSUETYPES', {value: ''})
             Object.defineProperty(inputs, 'POLARIS_FIXPR_USEUPGRADEGUIDANCE', {value: []})
+            Object.defineProperty(inputs, 'POLARIS_DUMMY_PARAM_ONE', {value: []})
+            Object.defineProperty(inputs, 'POLARIS_DUMMY_PARAM_TWO', {value: ''})
             Object.defineProperty(inputs, 'AZURE_TOKEN', {value: ''})
             Object.defineProperty(inputs, 'COVERITY_BUILD_COMMAND', {value: ''})
             Object.defineProperty(inputs, 'COVERITY_CLEAN_COMMAND', {value: ''})
@@ -635,6 +637,32 @@ describe("Bridge CLI Tools Parameter test", () => {
             expect(jsonData.data.polaris.fixpr.filter.severities).to.be.contains('HIGH');
             expect(jsonData.data.polaris.fixpr.filter.issueTypes).to.be.contains('SCA');
             expect(jsonData.data.polaris.fixpr.filter.issueTypes).to.be.contains('SAST');
+            expect(formattedCommand).contains('--stage polaris');
+        });
+
+        it('should include polaris dummy param one and two in payload when set', async function () {
+            Object.defineProperty(inputs, 'POLARIS_SERVER_URL', {value: 'https://test.com'})
+            Object.defineProperty(inputs, 'POLARIS_ACCESS_TOKEN', {value: 'token'})
+            Object.defineProperty(inputs, 'POLARIS_DUMMY_PARAM_ONE', {value: ['high', 'critical']})
+            Object.defineProperty(inputs, 'POLARIS_DUMMY_PARAM_TWO', {value: 'true'})
+
+            const formattedCommand = await bridgeToolsParameter.getFormattedCommandForPolaris();
+            const jsonString = fs.readFileSync(polarisStateFile, 'utf-8');
+            const jsonData = JSON.parse(jsonString);
+            expect(jsonData.data.polaris.dummyParamOne).to.deep.equal(['high', 'critical']);
+            expect(jsonData.data.polaris.dummyParamTwo).to.equal('true');
+            expect(formattedCommand).contains('--stage polaris');
+        });
+
+        it('should exclude polaris dummy param one and two from payload when not set', async function () {
+            Object.defineProperty(inputs, 'POLARIS_SERVER_URL', {value: 'https://test.com'})
+            Object.defineProperty(inputs, 'POLARIS_ACCESS_TOKEN', {value: 'token'})
+
+            const formattedCommand = await bridgeToolsParameter.getFormattedCommandForPolaris();
+            const jsonString = fs.readFileSync(polarisStateFile, 'utf-8');
+            const jsonData = JSON.parse(jsonString);
+            expect(jsonData.data.polaris).to.not.have.property('dummyParamOne');
+            expect(jsonData.data.polaris).to.not.have.property('dummyParamTwo');
             expect(formattedCommand).contains('--stage polaris');
         });
     });

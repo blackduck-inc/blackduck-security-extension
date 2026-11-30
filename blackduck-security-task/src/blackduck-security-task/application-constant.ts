@@ -139,6 +139,14 @@ export const POLARIS_CONTAINER_NAME_KEY_CLASSIC_EDITOR = "polarisContainerName";
 export const POLARIS_WAITFORSCAN_KEY = "polaris_waitForScan";
 export const POLARIS_WAITFORSCAN_KEY_CLASSIC_EDITOR = "polarisWaitForScan";
 
+export const POLARIS_DUMMY_PARAM_ONE_KEY = "polaris_dummy_param_one";
+export const POLARIS_DUMMY_PARAM_ONE_KEY_CLASSIC_EDITOR =
+  "polarisDummyParamOne";
+
+export const POLARIS_DUMMY_PARAM_TWO_KEY = "polaris_dummy_param_two";
+export const POLARIS_DUMMY_PARAM_TWO_KEY_CLASSIC_EDITOR =
+  "polarisDummyParamTwo";
+
 export const PROJECT_SOURCE_ARCHIVE_KEY = "project_source_archive";
 export const PROJECT_SOURCE_ARCHIVE_KEY_CLASSIC_EDITOR = "projectSourceArchive";
 

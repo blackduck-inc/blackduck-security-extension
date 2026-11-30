@@ -171,6 +171,16 @@ export class BridgeCliToolsParameter {
       };
     }
 
+    if (inputs.POLARIS_DUMMY_PARAM_ONE.length > 0) {
+      polData.data.polaris.dummyParamOne = parseCommaSeparatedList(
+        inputs.POLARIS_DUMMY_PARAM_ONE.join(","),
+      );
+    }
+
+    if (inputs.POLARIS_DUMMY_PARAM_TWO) {
+      polData.data.polaris.dummyParamTwo = inputs.POLARIS_DUMMY_PARAM_TWO;
+    }
+
     if (
       inputs.POLARIS_PROJECT_DIRECTORY ||
       inputs.PROJECT_SOURCE_ARCHIVE ||
