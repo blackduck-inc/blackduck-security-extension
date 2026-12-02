@@ -15,11 +15,17 @@ import * as constants from "./application-constant";
 
 import * as inputs from "./input";
 import { extractZipped, getRemoteFile, parseToBoolean } from "./utility";
+import * as fs from "fs";
 import { readFileSync, renameSync } from "fs";
 import { DownloadFileResponse } from "./model/download-file-response";
 import DomParser from "dom-parser";
 import * as https from "https";
 import { getSSLConfig, createHTTPSRequestOptions } from "./ssl-utils";
+import {
+  getSignaturePathForArchive,
+  verifyAndExtractBridgeBundle,
+  verifyExecutableBeforeRun,
+} from "./bridge-integrity";
 import {
   ENABLE_NETWORK_AIRGAP,
   SCAN_TYPE,
@@ -68,13 +74,27 @@ export class BridgeCli {
   constructor() {
     this.bridgeCliExecutablePath = "";
     this.bridgeCliVersion = "";
-    this.bridgeCliArtifactoryURL =
-      "https://repo.blackduck.com/bds-integrations-release/com/blackduck/integration/bridge/binaries/bridge-cli-bundle";
+    this.bridgeCliArtifactoryURL = this.getArtifactoryBaseUrl();
     this.bridgeCliUrlPattern = this.bridgeCliArtifactoryURL.concat(
-      "/$version/bridge-cli-bundle-$version-$platform.zip",
+      "/$version/"
+        .concat(this.getBundleName())
+        .concat("-$version-$platform.zip"),
     );
     this.bridgeCliUrlLatestPattern = this.bridgeCliArtifactoryURL.concat(
-      "/latest/bridge-cli-bundle-$platform.zip",
+      "/latest/".concat(this.getBundleName()).concat("-$platform.zip"),
+    );
+  }
+
+  // FedRAMP mode switches to the FIPS bundle; otherwise the standard bundle is used.
+  private getBundleName(): string {
+    return inputs.ENABLE_FEDRAMP_MODE
+      ? constants.BRIDGE_CLI_FIPS_BUNDLE_NAME
+      : constants.BRIDGE_CLI_BUNDLE_NAME;
+  }
+
+  private getArtifactoryBaseUrl(): string {
+    return constants.BRIDGE_CLI_ARTIFACTORY_BASE_URL.concat("/").concat(
+      this.getBundleName(),
     );
   }
 
@@ -93,7 +113,34 @@ export class BridgeCli {
       await taskLib.rmRF(bridgeCliFullPath);
     }
 
-    await extractZipped(fileInfo.filePath, bridgeCliInstallDirectory);
+    if (inputs.ENABLE_FEDRAMP_MODE) {
+      // Verify and extract into a clean staging directory, so CHECK 2 sees only this bundle
+      // and nothing left over in the shared install directory.
+      const stagingDir = fs.mkdtempSync(
+        path.join(os.tmpdir(), "bridge-cli-staging-"),
+      );
+      try {
+        // CHECK 1 before extraction, CHECK 2 after. Nothing is unpacked from an unverified archive.
+        await verifyAndExtractBridgeBundle(
+          fileInfo.filePath,
+          stagingDir,
+          constants.BRIDGE_CLI_PUBLIC_KEY_PEM,
+          async (zip, dest) => {
+            await extractZipped(zip, dest);
+          },
+        );
+        // Only the verified bundle is moved into the install location.
+        fs.mkdirSync(bridgeCliFullPath, { recursive: true });
+        fs.cpSync(stagingDir, bridgeCliFullPath, { recursive: true });
+      } finally {
+        if (fs.existsSync(stagingDir)) {
+          fs.rmSync(stagingDir, { recursive: true, force: true });
+        }
+      }
+      return Promise.resolve(bridgeCliFullPath);
+    } else {
+      await extractZipped(fileInfo.filePath, bridgeCliInstallDirectory);
+    }
 
     if (this.bridgeCliVersion != "") {
       const bridgeCliPathWithVersion = path.join(
@@ -112,6 +159,29 @@ export class BridgeCli {
     return Promise.resolve(bridgeCliFullPath);
   }
 
+  /**
+   * FedRAMP only: the Bridge directory must carry the FIPS key in versions.txt. A folder name
+   * alone is not accepted. Throws before anything is executed.
+   */
+  assertFipsBundleIfFedRamp(bridgeDirectory: string): void {
+    if (!inputs.ENABLE_FEDRAMP_MODE) {
+      return;
+    }
+    const versionFile = path.join(
+      bridgeDirectory,
+      constants.BRIDGE_CLI_VERSIONS_FILE_NAME,
+    );
+    let contents = "";
+    try {
+      contents = readFileSync(versionFile, "utf-8");
+    } catch {
+      contents = "";
+    }
+    if (!contents.includes(constants.BRIDGE_CLI_FIPS_BUNDLE_NAME.concat(":"))) {
+      throw new Error(constants.FEDRAMP_FIPS_BINARY_REQUIRED_ERROR);
+    }
+  }
+
   async executeBridgeCliCommand(
     executablePath: string,
     workspace: string,
@@ -126,6 +196,14 @@ export class BridgeCli {
         BRIDGE_CLI_EXECUTABLE_FILE_NOT_FOUND.concat(executableBridgeCliPath)
           .concat(constants.SPACE)
           .concat(ErrorCode.BRIDGE_EXECUTABLE_NOT_FOUND.toString()),
+      );
+    }
+    this.assertFipsBundleIfFedRamp(executablePath);
+    if (inputs.ENABLE_FEDRAMP_MODE) {
+      // CHECK 3: re-verify the executable against its manifest entry before every run.
+      verifyExecutableBeforeRun(
+        executablePath,
+        path.basename(executableBridgeCliPath),
       );
     }
     try {
@@ -337,6 +415,18 @@ export class BridgeCli {
           bridgeUrl,
         );
         console.info(BRIDGE_CLI_DOWNLOAD_COMPLETED);
+        if (inputs.ENABLE_FEDRAMP_MODE) {
+          // CHECK 1 needs the detached signature next to the archive. Fetch it from the same location.
+          const signatureFile: DownloadFileResponse = await getRemoteFile(
+            tempDir,
+            bridgeUrl.concat(constants.BRIDGE_SIGNATURE_FILE_EXTENSION),
+          );
+          // Put the signature beside the archive under the name the verifier expects.
+          renameSync(
+            signatureFile.filePath,
+            getSignaturePathForArchive(downloadBridge.filePath),
+          );
+        }
         // Extracting bridge
         return await this.extractBridgeCli(downloadBridge);
       }
@@ -396,13 +486,13 @@ export class BridgeCli {
       }
       // To check whether bridge already exists with same version mentioned in bridge url
       const versionsArray = bridgeUrl.match(
-        ".*bridge-cli-bundle-([0-9.]+[a-zA-Z0-9]*).*",
+        ".*bridge-cli(?:-fips)?-bundle-([0-9.]+[a-zA-Z0-9]*).*",
       );
       if (versionsArray) {
         version = versionsArray[1];
         if (!version) {
           const regex =
-            /\w*(bridge-cli-bundle-(win64|linux64|linux_arm|macosx|macos_arm).zip)/;
+            /\w*(bridge-cli(?:-fips)?-bundle-(win64|linux64|linux_arm|macosx|macos_arm).zip)/;
           version = await this.getBridgeCliVersionFromLatestURL(
             bridgeUrl.replace(regex, "versions.txt"),
           );
@@ -612,7 +702,10 @@ export class BridgeCli {
   ): Promise<boolean> {
     try {
       const contents = readFileSync(bridgeVersionFilePath, "utf-8");
-      return contents.includes("bridge-cli-bundle: ".concat(bridgeVersion));
+      // A standard bundle never satisfies a FedRAMP check, and vice versa.
+      return contents.includes(
+        this.getBundleName().concat(": ").concat(bridgeVersion),
+      );
     } catch (e) {
       console.info(ERROR_READING_VERSION_FILE.concat((e as Error).message));
     }
@@ -636,7 +729,7 @@ export class BridgeCli {
           );
           const lines = htmlResponse.trim().split("\n");
           for (const line of lines) {
-            if (line.includes("bridge-cli-bundle")) {
+            if (/bridge-cli(?:-fips)?-bundle/.test(line)) {
               return line.split(":")[1].trim();
             }
           }
@@ -766,27 +859,17 @@ export class BridgeCli {
       let isIntel = true;
       const cpuInfo = os.cpus();
       taskLib.debug(`cpuInfo :: ${JSON.stringify(cpuInfo)}`);
-      if (osName === constants.DARWIN) {
-        isIntel = cpuInfo[0].model.includes("Intel");
-      } else if (osName === constants.LINUX) {
+      if (osName === constants.LINUX) {
         isIntel = !/^(arm.*|aarch.*)$/.test(process.arch);
       }
       return isIntel ? intelSuffix : armSuffix;
     };
 
     if (osName === constants.DARWIN) {
-      const isValidVersionForARM = semver.gte(
-        version,
-        constants.MIN_SUPPORTED_BRIDGE_CLI_MAC_ARM_VERSION,
-      );
-      const osSuffix = getOsSuffix(
-        osName,
-        isValidVersionForARM,
-        constants.MIN_SUPPORTED_BRIDGE_CLI_MAC_ARM_VERSION,
-        constants.MAC_INTEL_PLATFORM,
+      bridgeDownloadUrl = bridgeDownloadUrl.replace(
+        "$platform",
         constants.MAC_ARM_PLATFORM,
       );
-      bridgeDownloadUrl = bridgeDownloadUrl.replace("$platform", osSuffix);
     } else if (osName === constants.LINUX) {
       const isValidVersionForARM = semver.gte(
         version,
@@ -828,11 +911,9 @@ export class BridgeCli {
     return bridgeDownloadUrl;
   }
 
+  // Intel Mac is no longer supported; every macOS build resolves to the ARM bundle.
   getMacOsSuffix(): string {
-    const cpuInfo = os.cpus();
-    taskLib.debug(`cpuInfo :: ${JSON.stringify(cpuInfo)}`);
-    const isIntel = cpuInfo[0].model.includes("Intel");
-    return isIntel ? constants.MAC_INTEL_PLATFORM : constants.MAC_ARM_PLATFORM;
+    return constants.MAC_ARM_PLATFORM;
   }
 
   // Helper function to determine the appropriate linux platform suffix based on CPU architecture.

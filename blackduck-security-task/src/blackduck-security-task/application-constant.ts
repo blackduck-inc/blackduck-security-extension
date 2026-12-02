@@ -11,6 +11,25 @@ export const BRIDGE_CLI_EXECUTABLE_WINDOWS = "bridge-cli.exe";
 export const BRIDGE_CLI_EXECUTABLE_MAC_LINUX = "bridge-cli";
 export const BRIDGE_CLI_ZIP_FILE_NAME = "bridge-cli-bundle.zip";
 
+// FedRAMP: FIPS bundle naming. Standard and FIPS bundles are distinct artifacts.
+export const BRIDGE_CLI_BUNDLE_NAME = "bridge-cli-bundle";
+export const BRIDGE_CLI_FIPS_BUNDLE_NAME = "bridge-cli-fips-bundle";
+export const BRIDGE_CLI_ARTIFACTORY_BASE_URL =
+  "https://repo.blackduck.com/bds-integrations-release/com/blackduck/integration/bridge/binaries";
+export const BRIDGE_CLI_VERSIONS_FILE_NAME = "versions.txt";
+export const FEDRAMP_POLARIS_URL_INVALID_ERROR =
+  "FedRAMP mode: POLARIS_SERVER_URL must be an https URL on an allowed FedRAMP Polaris host (host must equal or end with an allowed domain, e.g. https://<tenant>.<allowed-domain>).";
+export const FEDRAMP_BRIDGE_URL_INVALID_ERROR =
+  "FedRAMP mode: the custom Bridge CLI URL must be an https URL on an allowed FedRAMP host and its path must contain bridge-cli-fips-bundle.";
+export const FEDRAMP_POLARIS_URL_MISSING_ERROR =
+  "FedRAMP mode: POLARIS_SERVER_URL is not available or was not passed.";
+export const FEDRAMP_FIPS_BINARY_REQUIRED_ERROR =
+  "FedRAMP mode: the Bridge CLI found is not the FIPS bundle (versions.txt does not contain bridge-cli-fips-bundle). Execution blocked.";
+// Placeholder allowlists. Left empty so FedRAMP URL validation fails closed until the
+// confirmed FedRAMP Polaris domains and Bridge FIPS hosts are provided.
+export const FEDRAMP_ALLOWED_POLARIS_DOMAIN_PATTERNS: string[] = [];
+export const FEDRAMP_ALLOWED_BRIDGE_HOSTS: string[] = [];
+
 export const AZURE_TOKEN_KEY = "azure_token";
 export const POLARIS_AZURE_TOKEN_KEY_CLASSIC_EDITOR = "polarisAzureToken";
 export const BLACKDUCKSCA_AZURE_TOKEN_KEY_CLASSIC_EDITOR =
@@ -403,6 +422,8 @@ export const BLACKDUCKSCA_SECURITY_SCAN_AZURE_DEVOPS_DOCS_URL =
   "https://docs.blackduck.com/r/bridge/latest/bridge-cli-guide/additional-azure-devops-configuration.html";
 export const NETWORK_SSL_CERT_FILE_KEY = "network_ssl_cert_file";
 export const NETWORK_SSL_CERT_FILE_KEY_CLASSIC_EDITOR = "networkSslCertFile";
+export const FEDRAMP_MODE_KEY = "fedramp_mode";
+export const FEDRAMP_MODE_KEY_CLASSIC_EDITOR = "fedrampMode";
 export const NETWORK_SSL_TRUST_ALL_KEY = "network_ssl_trustAll";
 export const NETWORK_SSL_TRUST_ALL_KEY_CLASSIC_EDITOR = "networkSslTrustAll";
 // Error Messages
@@ -674,3 +695,20 @@ export const INTEGRATIONS_ADO_EE = "Integrations-ado-ee";
 export const VERSION = "3.5.0";
 export const ASSESSMENT_MODE_UNSUPPORTED_BRIDGE_VERSION = "3.8.0";
 export const COVERITY_PRCOMMENT_NEW_FORMAT_VERSION = "3.9.0";
+
+// Bridge CLI bundle integrity verification
+// Bridge's release-signing public key (PEM). Placeholder until Bridge publishes the real key.
+// Empty means verification fails closed, so FedRAMP mode cannot run with an unverified bundle.
+export const BRIDGE_CLI_PUBLIC_KEY_PEM = "";
+export const BRIDGE_MANIFEST_FILE_NAME = "manifest.json";
+export const BRIDGE_SIGNATURE_FILE_EXTENSION = ".sig";
+export const BRIDGE_INTEGRITY_MISSING_ERROR =
+  "Bridge CLI integrity check failed: archive, signature, or manifest is missing. Execution blocked.";
+export const BRIDGE_INTEGRITY_SIGNATURE_ERROR =
+  "Bridge CLI integrity check failed: archive signature is invalid. Execution blocked.";
+export const BRIDGE_INTEGRITY_MANIFEST_ERROR =
+  "Bridge CLI integrity check failed: manifest.json is malformed or contains unsafe paths. Execution blocked.";
+export const BRIDGE_INTEGRITY_FILES_ERROR =
+  "Bridge CLI integrity check failed: extracted file verification mismatch.";
+export const BRIDGE_INTEGRITY_EXECUTABLE_ERROR =
+  "Bridge CLI integrity check failed: executable re-verification failed.";

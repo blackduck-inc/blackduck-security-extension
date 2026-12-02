@@ -705,6 +705,12 @@ export const NETWORK_SSL_CERT_FILE = getInput(
   null,
 );
 
+export const ENABLE_FEDRAMP_MODE = getBoolInput(
+  constants.FEDRAMP_MODE_KEY,
+  constants.FEDRAMP_MODE_KEY_CLASSIC_EDITOR,
+  null,
+);
+
 export const NETWORK_SSL_TRUST_ALL = getBoolInput(
   constants.NETWORK_SSL_TRUST_ALL_KEY,
   constants.NETWORK_SSL_TRUST_ALL_KEY_CLASSIC_EDITOR,

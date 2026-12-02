@@ -1,161 +1,169 @@
 // Copyright (c) 2024 Black Duck Software Inc. All rights reserved worldwide.
 
-import {BridgeCli} from "../../../src/blackduck-security-task/bridge-cli";
-import {after} from "mocha";
-import {assert, expect} from "chai";
+import { BridgeCli } from "../../../src/blackduck-security-task/bridge-cli";
+import { after } from "mocha";
+import { assert, expect } from "chai";
 import * as sinon from "sinon";
 import path from "path";
 import * as constants from "../../../src/blackduck-security-task/application-constant";
 import os from "os";
 
 describe("Platform", () => {
+  context("platform - linux", () => {
+    const currentOsName = process.platform;
+    let bridgeUrl: string;
+    let bridgeDefaultPath = "";
+    let bridge: BridgeCli;
+    let sandbox: sinon.SinonSandbox;
 
-    context("platform - linux", () => {
-        const currentOsName = process.platform;
-        let bridgeUrl: string;
-        let bridgeDefaultPath = "";
-        let bridge: BridgeCli;
-        let sandbox: sinon.SinonSandbox;
+    before(() => {
+      sandbox = sinon.createSandbox();
+      bridge = new BridgeCli();
+      Object.defineProperty(process, "platform", {
+        value: "linux",
+      });
 
-        before(() => {
-            sandbox = sinon.createSandbox();
-            bridge = new BridgeCli();
-            Object.defineProperty(process, 'platform', {
-                value: "linux"
-            });
+      // Mock CPU info to simulate an Intel-based CPU
+      const fakeCpus = [
+        {
+          model: "Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz",
+          speed: 3190,
+          times: {
+            user: 54545,
+            nice: 0,
+            sys: 54545,
+            idle: 8868390,
+            irq: 0,
+          },
+        },
+      ];
+      const cpuInfo = sandbox.stub(os, "cpus");
+      cpuInfo.returns(fakeCpus);
 
-            // Mock CPU info to simulate an Intel-based CPU
-            const fakeCpus = [
-                {
-                    model: "Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz",
-                    speed: 3190,
-                    times: {
-                        user: 54545,
-                        nice: 0,
-                        sys: 54545,
-                        idle: 8868390,
-                        irq: 0
-                    }
-                }
-            ];
-            const cpuInfo = sandbox.stub(os, "cpus");
-            cpuInfo.returns(fakeCpus);
-
-            bridgeDefaultPath = path.join(process.env["HOME"] as string,
-                constants.BRIDGE_CLI_DEFAULT_PATH_UNIX
-                    .replace("-$version", "")
-                    .replace("$platform", constants.LINUX_PLATFORM));
-            bridgeUrl = "https://repo.blackduck.com/bds-integrations-release/com/blackduck/integration/bridge/binaries/bridge-cli-bundle/0.1.244/bridge-cli-bundle-0.1.244-linux64.zip";
-        });
-
-        after(() => {
-            Object.defineProperty(process, 'platform', {
-                value: currentOsName
-            });
-            sandbox.restore();
-        });
-
-        it("getVersionUrl", async () => {
-            const result = bridge.getVersionUrl("0.1.244");
-            assert.equal(result, bridgeUrl);
-        });
-
-        it("getBridgeDefaultPath", async () => {
-            const result = bridge.getDefaultBridgeCliPath();
-            assert.equal(result, bridgeDefaultPath);
-        });
+      bridgeDefaultPath = path.join(
+        process.env["HOME"] as string,
+        constants.BRIDGE_CLI_DEFAULT_PATH_UNIX.replace("-$version", "").replace(
+          "$platform",
+          constants.LINUX_PLATFORM,
+        ),
+      );
+      bridgeUrl =
+        "https://repo.blackduck.com/bds-integrations-release/com/blackduck/integration/bridge/binaries/bridge-cli-bundle/0.1.244/bridge-cli-bundle-0.1.244-linux64.zip";
     });
 
-    context("platform - mac", () => {
+    after(() => {
+      Object.defineProperty(process, "platform", {
+        value: currentOsName,
+      });
+      sandbox.restore();
+    });
 
-        const currentOsName = process.platform
-        let bridgeUrl: string
-        let bridgeDefaultPath = "";
-        let bridge: BridgeCli;
-        let sandbox: sinon.SinonSandbox;
+    it("getVersionUrl", async () => {
+      const result = bridge.getVersionUrl("0.1.244");
+      assert.equal(result, bridgeUrl);
+    });
 
-        before(() => {
-            sandbox = sinon.createSandbox();
-            bridge = new BridgeCli();
-            Object.defineProperty(process, 'platform', {
-                value: "darwin"
-            })
-            const fakeCpus = [
-                {
-                    model: "Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz",
-                    speed: 3190,
-                    times: {
-                        user: 54545,
-                        nice: 0,
-                        sys: 54545,
-                        idle: 8868390,
-                        irq: 0
-                    }
-                }]
-            const cpuInfo = sandbox.stub(os, "cpus");
-            cpuInfo.returns(fakeCpus);
-            bridgeDefaultPath = path.join(process.env["HOME"] as string,
-                constants.BRIDGE_CLI_DEFAULT_PATH_UNIX
-                    .replace("-$version", "")
-                    .replace("$platform", constants.MAC_INTEL_PLATFORM));
-            bridgeUrl = "https://repo.blackduck.com/bds-integrations-release/com/blackduck/integration/bridge/binaries/bridge-cli-bundle/0.1.244/bridge-cli-bundle-0.1.244-macosx.zip"
-        })
+    it("getBridgeDefaultPath", async () => {
+      const result = bridge.getDefaultBridgeCliPath();
+      assert.equal(result, bridgeDefaultPath);
+    });
+  });
 
-        after(() => {
-            Object.defineProperty(process, 'platform', {
-                value: currentOsName
-            })
-        })
+  context("platform - mac", () => {
+    const currentOsName = process.platform;
+    let bridgeUrl: string;
+    let bridgeDefaultPath = "";
+    let bridge: BridgeCli;
+    let sandbox: sinon.SinonSandbox;
 
-        it("getVersionUrl", async () => {
-            const result = bridge.getVersionUrl("0.1.244");
-            assert.equal(result, bridgeUrl);
-        });
+    before(() => {
+      sandbox = sinon.createSandbox();
+      bridge = new BridgeCli();
+      Object.defineProperty(process, "platform", {
+        value: "darwin",
+      });
+      const fakeCpus = [
+        {
+          model: "Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz",
+          speed: 3190,
+          times: {
+            user: 54545,
+            nice: 0,
+            sys: 54545,
+            idle: 8868390,
+            irq: 0,
+          },
+        },
+      ];
+      const cpuInfo = sandbox.stub(os, "cpus");
+      cpuInfo.returns(fakeCpus);
+      // Intel Mac is unsupported: even on an Intel CPU, macOS resolves to the ARM bundle.
+      bridgeDefaultPath = path.join(
+        process.env["HOME"] as string,
+        constants.BRIDGE_CLI_DEFAULT_PATH_UNIX.replace("-$version", "").replace(
+          "$platform",
+          constants.MAC_ARM_PLATFORM,
+        ),
+      );
+      bridgeUrl =
+        "https://repo.blackduck.com/bds-integrations-release/com/blackduck/integration/bridge/binaries/bridge-cli-bundle/0.1.244/bridge-cli-bundle-0.1.244-macos_arm.zip";
+    });
 
-        it("getBridgeDefaultPath", async () => {
-            const result = bridge.getDefaultBridgeCliPath();
-            assert.equal(result, bridgeDefaultPath);
-        });
-    })
+    after(() => {
+      Object.defineProperty(process, "platform", {
+        value: currentOsName,
+      });
+    });
 
-    context("platform - windows", () => {
+    it("getVersionUrl", async () => {
+      const result = bridge.getVersionUrl("0.1.244");
+      assert.equal(result, bridgeUrl);
+    });
 
-        const currentOsName = process.platform
-        let bridgeUrl: string
-        let bridgeDefaultPath = "";
-        let bridge: BridgeCli;
+    it("getBridgeDefaultPath", async () => {
+      const result = bridge.getDefaultBridgeCliPath();
+      assert.equal(result, bridgeDefaultPath);
+    });
+  });
 
-        before(() => {
-            process.env["USERPROFILE"] = "C:/Users"
-            bridge = new BridgeCli();
-            Object.defineProperty(process, 'platform', {
-                value: "win32"
-            })
+  context("platform - windows", () => {
+    const currentOsName = process.platform;
+    let bridgeUrl: string;
+    let bridgeDefaultPath = "";
+    let bridge: BridgeCli;
 
-            bridgeDefaultPath = path.join(
-                process.env["USERPROFILE"] as string,
-                constants.BRIDGE_CLI_DEFAULT_PATH_WINDOWS
-                    .replace("-$version", "")
-                    .replace("$platform", constants.WINDOWS_PLATFORM))
-            bridgeUrl = "https://repo.blackduck.com/bds-integrations-release/com/blackduck/integration/bridge/binaries/bridge-cli-bundle/0.1.244/bridge-cli-bundle-0.1.244-win64.zip"
-        })
+    before(() => {
+      process.env["USERPROFILE"] = "C:/Users";
+      bridge = new BridgeCli();
+      Object.defineProperty(process, "platform", {
+        value: "win32",
+      });
 
-        after(() => {
-            Object.defineProperty(process, 'platform', {
-                value: currentOsName
-            })
-        })
+      bridgeDefaultPath = path.join(
+        process.env["USERPROFILE"] as string,
+        constants.BRIDGE_CLI_DEFAULT_PATH_WINDOWS.replace(
+          "-$version",
+          "",
+        ).replace("$platform", constants.WINDOWS_PLATFORM),
+      );
+      bridgeUrl =
+        "https://repo.blackduck.com/bds-integrations-release/com/blackduck/integration/bridge/binaries/bridge-cli-bundle/0.1.244/bridge-cli-bundle-0.1.244-win64.zip";
+    });
 
-        it("getVersionUrl - windows", () => {
-            const result = bridge.getVersionUrl("0.1.244");
-            assert.equal(result, bridgeUrl);
-        });
+    after(() => {
+      Object.defineProperty(process, "platform", {
+        value: currentOsName,
+      });
+    });
 
-        it("getBridgeDefaultPath", () => {
-            const result = bridge.getDefaultBridgeCliPath();
-            assert.equal(result, bridgeDefaultPath);
-        });
-    })
+    it("getVersionUrl - windows", () => {
+      const result = bridge.getVersionUrl("0.1.244");
+      assert.equal(result, bridgeUrl);
+    });
 
-})
-
+    it("getBridgeDefaultPath", () => {
+      const result = bridge.getDefaultBridgeCliPath();
+      assert.equal(result, bridgeDefaultPath);
+    });
+  });
+});

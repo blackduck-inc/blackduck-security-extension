@@ -10,10 +10,12 @@ import {BLACKDUCKSCA_TOKEN_KEY, BLACKDUCKSCA_URL_KEY} from "../../../src/blackdu
 
 describe("Validator test", () => {
     context('validator context',() => {
+        // Capture the real platform so later specs are not left with an overridden value.
+        const realPlatformDescriptor = Object.getOwnPropertyDescriptor(process, 'platform');
         afterEach(() => {
-            Object.defineProperty(process, 'platform', {
-                value: ''
-              });
+            if (realPlatformDescriptor) {
+                Object.defineProperty(process, 'platform', realPlatformDescriptor);
+            }
         });
 
         it('should return boolean validateBridgeUrl mac ', function () {

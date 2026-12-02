@@ -609,4 +609,24 @@ describe("Main function test cases", () => {
             );
         });
     });
+
+    context('FedRAMP validation ordering', () => {
+        it('blocks before prepareCommand and download when FedRAMP validation fails', async () => {
+            Object.defineProperty(inputs, 'ENABLE_FEDRAMP_MODE', {value: true});
+            Object.defineProperty(inputs, 'POLARIS_SERVER_URL', {value: 'https://polaris.commercial.example'});
+            const prepare = sandbox.stub(BridgeCli.prototype, 'prepareCommand').resolves("cmd");
+            const download = sandbox.stub(BridgeCli.prototype, 'downloadAndExtractBridgeCli').resolves("path");
+            const exec = sandbox.stub(BridgeCli.prototype, 'executeBridgeCliCommand').resolves(0);
+            try {
+                await main.run();
+            } catch (e) {
+                // run() may surface the failure as a rejection or handle it internally.
+            }
+            expect(prepare.called).to.equal(false);
+            expect(download.called).to.equal(false);
+            expect(exec.called).to.equal(false);
+            Object.defineProperty(inputs, 'ENABLE_FEDRAMP_MODE', {value: false});
+            Object.defineProperty(inputs, 'POLARIS_SERVER_URL', {value: ''});
+        });
+    });
 });

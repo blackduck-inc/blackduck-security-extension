@@ -170,6 +170,15 @@
       "groupName": "networkOptions"
     },
     {
+      "name": "fedrampMode",
+      "type": "boolean",
+      "label": "FedRAMP Mode",
+      "defaultValue": false,
+      "required": false,
+      "helpMarkDown": "Enables FedRAMP mode: uses the FIPS Bridge CLI bundle plus FedRAMP endpoint validation.",
+      "groupName": "networkOptions"
+    },
+    {
       "name": "networkSslTrustAll",
       "type": "boolean",
       "label": "Trust All SSL Certificates",

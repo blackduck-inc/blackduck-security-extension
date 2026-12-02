@@ -848,13 +848,21 @@ describe("Download Bridge", () => {
         });
 
         it("BRIDGECLI_INSTALL_DIRECTORY_KEY is defined and valid: windows", async () => {
+            const realPlatform = Object.getOwnPropertyDescriptor(process, 'platform');
             Object.defineProperty(inputs, "BRIDGECLI_INSTALL_DIRECTORY_KEY", {value: bridgeCliDefaultPath});
             Object.defineProperty(process, 'platform', {value: 'win32'});
-            sandbox.stub(taskLib, "exist").returns(true)
-            sandbox.stub(bridgeCli, "checkIfVersionExists").returns(Promise.resolve(true));
+            try {
+                sandbox.stub(taskLib, "exist").returns(true)
+                sandbox.stub(bridgeCli, "checkIfVersionExists").returns(Promise.resolve(true));
 
-            const result = await bridgeCli.checkIfBridgeCliVersionExists("0.1.244");
-            assert.equal(result, true);
+                const result = await bridgeCli.checkIfBridgeCliVersionExists("0.1.244");
+                assert.equal(result, true);
+            } finally {
+                // Restore the real platform so later specs do not inherit 'win32'.
+                if (realPlatform) {
+                    Object.defineProperty(process, 'platform', realPlatform);
+                }
+            }
 
             Object.defineProperty(inputs, "BRIDGECLI_INSTALL_DIRECTORY_KEY", {
                 value: "",

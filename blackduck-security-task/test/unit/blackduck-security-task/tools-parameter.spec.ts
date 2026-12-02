@@ -80,6 +80,8 @@ describe("Bridge CLI Tools Parameter test", () => {
             expect(jsonData.data.polaris.branch.name).to.be.contains('feature1');
             expect(jsonData.data.polaris.test.sca.type).to.be.contains('SCA-SIGNATURE');
             expect(formattedCommand).contains('--stage polaris');
+            // Tokens must travel only in the input JSON, never on the command line.
+            expect(formattedCommand).to.not.contain('access_token');
             polarisStateFile = '"'.concat(polarisStateFile).concat('"');
             expect(formattedCommand).contains('--input '.concat(polarisStateFile));
         });

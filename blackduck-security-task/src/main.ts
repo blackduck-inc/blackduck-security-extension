@@ -20,6 +20,7 @@ import {
   uploadSarifResultAsArtifact,
 } from "./blackduck-security-task/diagnostics";
 import { AzurePrResponse } from "./blackduck-security-task/model/azure";
+import { validateFedRAMPMode } from "./blackduck-security-task/validator";
 import { ErrorCode } from "./blackduck-security-task/enum/ErrorCodes";
 import {
   BLACKDUCKSCA_SARIF_REPOST_ENABLED,
@@ -42,6 +43,12 @@ export async function run() {
   let productInputFileName = "";
   let productInputFilPath = "";
   try {
+    // FedRAMP validation runs first: no input files, download, or execution on failure.
+    const fedrampErrors = validateFedRAMPMode();
+    if (fedrampErrors.length > 0) {
+      throw new Error(fedrampErrors.join(", "));
+    }
+
     const bridge = new BridgeCli();
 
     showLogForDeprecatedInputs();
@@ -180,7 +187,9 @@ function getBridgeVersion(bridgePath: string): string {
   try {
     const versionFilePath = join(bridgePath, "versions.txt");
     const content = readFileSync(versionFilePath, "utf-8");
-    const match = content.match(/bridge-cli-bundle:\s*([0-9.]+[a-zA-Z0-9]*)/);
+    const match = content.match(
+      /bridge-cli(?:-fips)?-bundle:\s*([0-9.]+[a-zA-Z0-9]*)/,
+    );
     if (match && match[1]) {
       return match[1];
     }

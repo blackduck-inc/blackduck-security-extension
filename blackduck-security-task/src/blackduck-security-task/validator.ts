@@ -59,6 +59,75 @@ export function isNullOrEmpty(params: Map<string, string>): string[] {
   return invalidParams;
 }
 
+/**
+ * FedRAMP URL rule for Polaris: https, and the parsed hostname must equal or end with
+ * ".<allowed domain>" (suffix on hostname only, never on the full string).
+ */
+export function isFedRampPolarisUrl(url: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== "https:") {
+    return false;
+  }
+  const host = parsed.hostname.toLowerCase();
+  return constants.FEDRAMP_ALLOWED_POLARIS_DOMAIN_PATTERNS.some(
+    (domain) => host === domain || host.endsWith("." + domain),
+  );
+}
+
+/**
+ * FedRAMP URL rule for a custom Bridge download URL: https, parsed hostname in the allowlist,
+ * and bridge-cli-fips-bundle in the pathname (not the query string).
+ */
+export function isFedRampBridgeUrl(url: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== "https:") {
+    return false;
+  }
+  const host = parsed.hostname.toLowerCase();
+  return (
+    constants.FEDRAMP_ALLOWED_BRIDGE_HOSTS.includes(host) &&
+    parsed.pathname.includes(constants.BRIDGE_CLI_FIPS_BUNDLE_NAME)
+  );
+}
+
+/**
+ * Runs the FedRAMP checks and returns every error together. Returns [] immediately when
+ * FedRAMP mode is off, so default behavior is unchanged.
+ */
+export function validateFedRAMPMode(): string[] {
+  if (!inputs.ENABLE_FEDRAMP_MODE) {
+    return [];
+  }
+  const errors: string[] = [];
+  const polarisUrl = inputs.POLARIS_SERVER_URL;
+  if (!polarisUrl) {
+    errors.push(
+      constants.FEDRAMP_POLARIS_URL_MISSING_ERROR.concat(
+        constants.SPACE,
+      ).concat(ErrorCode.MISSING_REQUIRED_PARAMETERS.toString()),
+    );
+  } else if (!isFedRampPolarisUrl(polarisUrl)) {
+    errors.push(constants.FEDRAMP_POLARIS_URL_INVALID_ERROR);
+  }
+  if (
+    inputs.BRIDGECLI_DOWNLOAD_URL &&
+    !isFedRampBridgeUrl(inputs.BRIDGECLI_DOWNLOAD_URL)
+  ) {
+    errors.push(constants.FEDRAMP_BRIDGE_URL_INVALID_ERROR);
+  }
+  return errors;
+}
+
 export function validateBridgeUrl(url: string): boolean {
   if (!url.match(".*\\.(zip|ZIP)$")) {
     return false;
