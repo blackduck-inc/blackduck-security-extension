@@ -252,3 +252,79 @@ describe("Validator test", () => {
         });
     })
 });
+
+describe("FedRAMP mode validation", () => {
+    const fipsBridgeUrl = "https://repo.blackduck.com/bds-integrations-release/com/blackduck/integration/bridge/binaries/bridge-cli-fips-bundle/2.0.0/bridge-cli-fips-bundle-2.0.0-win64.zip";
+
+    function setFedRampInputs(bridgeUrl: string, polarisUrl = "") {
+        Object.defineProperty(inputs, 'ENABLE_FEDRAMP_MODE', {value: true});
+        Object.defineProperty(inputs, 'POLARIS_SERVER_URL', {value: polarisUrl});
+        Object.defineProperty(inputs, 'BRIDGECLI_DOWNLOAD_URL', {value: bridgeUrl});
+    }
+
+    afterEach(() => {
+        Object.defineProperty(inputs, 'ENABLE_FEDRAMP_MODE', {value: false});
+        Object.defineProperty(inputs, 'POLARIS_SERVER_URL', {value: ''});
+        Object.defineProperty(inputs, 'BRIDGECLI_DOWNLOAD_URL', {value: ''});
+    });
+
+    it('returns no errors when FedRAMP mode is off', function () {
+        setFedRampInputs('https://example.com/bridge-cli-bundle-2.0.0-win64.zip');
+        Object.defineProperty(inputs, 'ENABLE_FEDRAMP_MODE', {value: false});
+        expect(validator.validateFedRAMPMode()).to.deep.equal([]);
+    });
+
+    it('does not validate the Polaris server URL in FedRAMP mode', function () {
+        setFedRampInputs('', 'http://polaris.example.com');
+        expect(validator.validateFedRAMPMode()).to.deep.equal([]);
+    });
+
+    it('accepts a custom Bridge CLI URL when the final ZIP filename contains fips', function () {
+        setFedRampInputs(fipsBridgeUrl);
+        expect(validator.validateFedRAMPMode()).to.deep.equal([]);
+    });
+
+    it('rejects a custom Bridge URL when fips appears only in a directory name', function () {
+        setFedRampInputs(
+            'https://repo.blackduck.com/bridge-cli-fips-bundle/2.0.0/bridge-cli-bundle-2.0.0-win64.zip',
+        );
+        const errors = validator.validateFedRAMPMode();
+        expect(errors.length).equals(1);
+        expect(errors[0]).contains(constants.FEDRAMP_BRIDGE_URL_INVALID_ERROR);
+    });
+
+    it('rejects a custom Bridge URL when fips appears only in its query string', function () {
+        setFedRampInputs(
+            'https://repo.blackduck.com/bridge-cli-bundle-2.0.0-win64.zip?bundle=fips',
+        );
+        const errors = validator.validateFedRAMPMode();
+        expect(errors.length).equals(1);
+        expect(errors[0]).contains(constants.FEDRAMP_BRIDGE_URL_INVALID_ERROR);
+    });
+
+    it('rejects a lookalike Bridge hostname', function () {
+        setFedRampInputs(
+            fipsBridgeUrl.replace('repo.blackduck.com', 'repo.blackduck.com.evil.com'),
+        );
+        const errors = validator.validateFedRAMPMode();
+        expect(errors.length).equals(1);
+        expect(errors[0]).contains(constants.FEDRAMP_BRIDGE_URL_INVALID_ERROR);
+    });
+
+    it('rejects a non-HTTPS Bridge URL', function () {
+        setFedRampInputs(fipsBridgeUrl.replace('https://', 'http://'));
+        const errors = validator.validateFedRAMPMode();
+        expect(errors.length).equals(1);
+        expect(errors[0]).contains(constants.FEDRAMP_BRIDGE_URL_INVALID_ERROR);
+    });
+
+    it('rejects a URL that is not an approved host', function () {
+        setFedRampInputs(
+            'https://example.com/bridge-cli-fips-bundle-2.0.0-win64.zip',
+        );
+        const errors = validator.validateFedRAMPMode();
+        expect(errors.length).equals(1);
+        expect(errors[0]).contains(constants.FEDRAMP_BRIDGE_URL_INVALID_ERROR);
+    });
+
+});

@@ -9,6 +9,7 @@ import {
   isVersionLess,
 } from "./blackduck-security-task/utility";
 import { BridgeCli } from "./blackduck-security-task/bridge-cli";
+import { validateFedRAMPMode } from "./blackduck-security-task/validator";
 import * as taskLib from "azure-pipelines-task-lib/task";
 import { TaskResult } from "azure-pipelines-task-lib/task";
 import * as constants from "./blackduck-security-task/application-constant";
@@ -42,17 +43,39 @@ export async function run() {
   let productInputFileName = "";
   let productInputFilPath = "";
   try {
+    const fedRampErrors: string[] = validateFedRAMPMode();
+    if (fedRampErrors.length > 0) {
+      throw new Error(fedRampErrors.join(","));
+    }
+    if (inputs.ENABLE_FEDRAMP_MODE) {
+      console.log(constants.FEDRAMP_MODE_ENABLED);
+    }
+
     const bridge = new BridgeCli();
+    bridge.verifyFipsRuntime();
 
     showLogForDeprecatedInputs();
-    // Prepare tool commands
-    const command: string = await bridge.prepareCommand(tempDir);
     let bridgePath = "";
-    if (!inputs.ENABLE_NETWORK_AIRGAP) {
-      bridgePath = await bridge.downloadAndExtractBridgeCli(tempDir);
+    let command: string;
+    if (inputs.ENABLE_FEDRAMP_MODE) {
+      if (!inputs.ENABLE_NETWORK_AIRGAP) {
+        bridgePath = await bridge.downloadAndExtractBridgeCli(tempDir);
+      } else {
+        console.log(NETWORK_AIR_GAP_ENABLED_SKIP_DOWNLOAD_BRIDGE_CLI);
+        bridgePath = await bridge.getBridgeCliPath();
+      }
+      bridge.verifyFipsBundle(bridgePath);
+      bridge.verifyBridgeCliIntegrity(bridgePath);
+      command = await bridge.prepareCommand(tempDir);
     } else {
-      console.log(NETWORK_AIR_GAP_ENABLED_SKIP_DOWNLOAD_BRIDGE_CLI);
-      bridgePath = await bridge.getBridgeCliPath();
+      // Prepare tool commands
+      command = await bridge.prepareCommand(tempDir);
+      if (!inputs.ENABLE_NETWORK_AIRGAP) {
+        bridgePath = await bridge.downloadAndExtractBridgeCli(tempDir);
+      } else {
+        console.log(NETWORK_AIR_GAP_ENABLED_SKIP_DOWNLOAD_BRIDGE_CLI);
+        bridgePath = await bridge.getBridgeCliPath();
+      }
     }
     // Get Bridge version from bridge Path
     bridgeVersion = getBridgeVersion(bridgePath);
@@ -77,6 +100,9 @@ export async function run() {
       productInputFilPath,
     );
     // Execute prepared commands
+    if (inputs.ENABLE_FEDRAMP_MODE) {
+      bridge.verifyFipsBundle(bridgePath);
+    }
     const result: number = await bridge.executeBridgeCliCommand(
       bridgePath,
       getWorkSpaceDirectory(),
@@ -176,11 +202,13 @@ function markBuildStatusIfIssuesArePresent(
   }
 }
 // Extract version number from bridge path
-function getBridgeVersion(bridgePath: string): string {
+export function getBridgeVersion(bridgePath: string): string {
   try {
     const versionFilePath = join(bridgePath, "versions.txt");
     const content = readFileSync(versionFilePath, "utf-8");
-    const match = content.match(/bridge-cli-bundle:\s*([0-9.]+[a-zA-Z0-9]*)/);
+    const match = content.match(
+      /bridge-cli(?:-fips)?-bundle:\s*([0-9.]+[a-zA-Z0-9]*)/,
+    );
     if (match && match[1]) {
       return match[1];
     }

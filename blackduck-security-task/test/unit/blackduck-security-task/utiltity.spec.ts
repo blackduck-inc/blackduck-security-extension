@@ -75,7 +75,7 @@ describe("Utilities", () => {
             sandbox.stub(taskLib, "getVariable").withArgs("Agent.TempDirectory").returns(tempPath);
         
             const result = (utility as any)._createExtractFolder();
-            expect(result.startsWith(tempPath)).to.be.true;
+            expect(path.dirname(result)).to.equal(path.join(tempPath));
             expect(result.length).to.be.greaterThan(tempPath.length);
         });
 
@@ -149,7 +149,8 @@ describe("Utilities", () => {
             const file = "/tmp/archive.zip"
         
             const result = await utility.extractZipWithQuiet(file);
-            expect(result).to.match(/^\/tmp\/[a-f0-9\-]+$/); 
+            expect(path.dirname(result)).to.equal(path.join("/tmp"));
+            expect(path.basename(result)).to.match(/^[a-f0-9\-]+$/);
             expect(execStub.calledOnce).to.be.true;
         });
       

@@ -155,3 +155,40 @@ export function validateSrmInputs(): string[] {
 export function isNullOrEmptyValue(param: string): boolean {
   return param == null || param.length === 0;
 }
+
+export function validateFedRAMPMode(): string[] {
+  const errors: string[] = [];
+  if (!inputs.ENABLE_FEDRAMP_MODE) {
+    return errors;
+  }
+  if (
+    inputs.BRIDGECLI_DOWNLOAD_URL &&
+    !isValidFedRAMPBridgeUrl(inputs.BRIDGECLI_DOWNLOAD_URL)
+  ) {
+    errors.push(
+      constants.FEDRAMP_BRIDGE_URL_INVALID_ERROR.concat(constants.SPACE).concat(
+        ErrorCode.INVALID_URL.toString(),
+      ),
+    );
+  }
+  return errors;
+}
+
+export function isValidFedRAMPBridgeUrl(url: string): boolean {
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(url);
+  } catch {
+    return false;
+  }
+  const zipFilename = parsedUrl.pathname.split("/").pop() || "";
+  return (
+    parsedUrl.protocol === "https:" &&
+    !parsedUrl.username &&
+    !parsedUrl.password &&
+    !parsedUrl.port &&
+    constants.FEDRAMP_ALLOWED_BRIDGE_CLI_HOSTS.includes(parsedUrl.hostname) &&
+    /\.zip$/i.test(zipFilename) &&
+    /fips/i.test(zipFilename)
+  );
+}

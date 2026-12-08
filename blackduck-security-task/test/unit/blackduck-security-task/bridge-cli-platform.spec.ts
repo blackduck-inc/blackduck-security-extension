@@ -105,6 +105,7 @@ describe("Platform", () => {
             Object.defineProperty(process, 'platform', {
                 value: currentOsName
             })
+            sandbox.restore();
         })
 
         it("getVersionUrl", async () => {

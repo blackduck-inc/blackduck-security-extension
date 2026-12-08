@@ -2,11 +2,24 @@
 
 import { ErrorCode } from "./enum/ErrorCodes";
 import path from "path";
-export const BRIDGE_CLI_DEFAULT_PATH_UNIX = "/bridge-cli-bundle"; //Path will be in home
-export const BRIDGE_CLI_DEFAULT_PATH_WINDOWS = "\\bridge-cli-bundle";
-export const BRIDGE_CLI_DEFAULT_SUBDIRECTORY_PATH_UNIX = "/bridge-cli-bundle"; //Subdirectory for bridle-cli
-export const BRIDGE_CLI_DEFAULT_SUBDIRECTORY_PATH_WINDOWS =
-  "\\bridge-cli-bundle";
+export const BRIDGE_CLI_BUNDLE_NAME = "bridge-cli-bundle";
+export const BRIDGE_CLI_FIPS_BUNDLE_NAME = "bridge-cli-fips-bundle";
+export const BRIDGE_MANIFEST_FILE_NAME = "manifest.json";
+export const BRIDGE_SIGNATURE_FILE_EXTENSION = ".sig";
+// Empty until Bridge publishes the trusted corporate signing key; this fails closed.
+export const BRIDGE_CLI_SIGNING_PUBLIC_KEY_PEM = "";
+export const BRIDGE_CLI_ARTIFACTORY_BASE_URL =
+  "https://repo.blackduck.com/bds-integrations-release/com/blackduck/integration/bridge/binaries";
+export const BRIDGE_CLI_DEFAULT_PATH_UNIX = "/".concat(BRIDGE_CLI_BUNDLE_NAME); //Path will be in home
+export const BRIDGE_CLI_DEFAULT_PATH_WINDOWS = "\\".concat(
+  BRIDGE_CLI_BUNDLE_NAME,
+);
+export const BRIDGE_CLI_DEFAULT_SUBDIRECTORY_PATH_UNIX = "/".concat(
+  BRIDGE_CLI_BUNDLE_NAME,
+); //Subdirectory for bridle-cli
+export const BRIDGE_CLI_DEFAULT_SUBDIRECTORY_PATH_WINDOWS = "\\".concat(
+  BRIDGE_CLI_BUNDLE_NAME,
+);
 export const BRIDGE_CLI_EXECUTABLE_WINDOWS = "bridge-cli.exe";
 export const BRIDGE_CLI_EXECUTABLE_MAC_LINUX = "bridge-cli";
 export const BRIDGE_CLI_ZIP_FILE_NAME = "bridge-cli-bundle.zip";
@@ -405,6 +418,9 @@ export const NETWORK_SSL_CERT_FILE_KEY = "network_ssl_cert_file";
 export const NETWORK_SSL_CERT_FILE_KEY_CLASSIC_EDITOR = "networkSslCertFile";
 export const NETWORK_SSL_TRUST_ALL_KEY = "network_ssl_trustAll";
 export const NETWORK_SSL_TRUST_ALL_KEY_CLASSIC_EDITOR = "networkSslTrustAll";
+export const FEDRAMP_MODE_KEY = "fedramp_mode";
+export const FEDRAMP_MODE_KEY_CLASSIC_EDITOR = "fedrampMode";
+export const FEDRAMP_ALLOWED_BRIDGE_CLI_HOSTS = ["repo.blackduck.com"];
 // Error Messages
 export const MISSING_AZURE_TOKEN_FOR_FIX_PR_AND_PR_COMMENT =
   "Missing required azure token for fix pull request/automation comment";
@@ -429,6 +445,24 @@ export const BRIDGE_CLI_INSTALL_DIRECTORY_NOT_EXISTS =
   "Bridge CLI Install Directory does not exist";
 export const BRIDGE_CLI_DEFAULT_DIRECTORY_NOT_EXISTS =
   "Bridge CLI default directory does not exist";
+export const FEDRAMP_BRIDGE_URL_INVALID_ERROR =
+  "Provided Bridge CLI download URL is not valid for FedRAMP mode, expected an https URL on an approved host whose ZIP filename contains fips";
+export const FEDRAMP_BRIDGE_CLI_NOT_FIPS_ERROR =
+  "Bridge CLI at the resolved location is not the FIPS bundle, FedRAMP mode requires bridge-cli-fips-bundle at ";
+export const BRIDGE_INTEGRITY_SIGNATURE_ERROR =
+  "Bridge CLI signature verification failed";
+export const BRIDGE_INTEGRITY_PUBLIC_KEY_MISSING_ERROR =
+  "Bridge CLI signing public key is not configured";
+export const BRIDGE_INTEGRITY_MANIFEST_ERROR =
+  "Bridge CLI integrity manifest is invalid";
+export const BRIDGE_INTEGRITY_MISSING_ERROR =
+  "Bridge CLI integrity metadata is missing";
+export const BRIDGE_INTEGRITY_FILES_ERROR =
+  "Bridge CLI integrity verification failed";
+export const BRIDGE_INTEGRITY_EXECUTABLE_ERROR =
+  "Bridge CLI executable integrity verification failed:";
+export const FEDRAMP_TLS_NOT_FIPS_ERROR =
+  "FedRAMP mode requires a FIPS-enabled Node/OpenSSL runtime and verified TLS certificates; NETWORK_SSL_TRUST_ALL must be false and NETWORK_SSL_CERT_FILE cannot be used";
 
 export const INVALID_BLACKDUCKSCA_SCAN_FAILURE_SEVERITIES =
   "Provided value is not valid - BLACKDUCKSCA_SCAN_FAILURE_SEVERITIES";
@@ -477,6 +511,10 @@ export const POLARISSCA_SARIF_REPORT_ENABLED =
   "POLARIS_REPORTS_SARIF_CREATE is enabled";
 export const BLACKDUCKSCA_SECURITY_SCAN_COMPLETED =
   "Black Duck Security Scan completed";
+export const FEDRAMP_MODE_ENABLED =
+  "FedRAMP mode is enabled, requiring FIPS Bridge CLI and FIPS-enabled TLS";
+export const FEDRAMP_BRIDGE_CLI_FIPS_VERIFIED =
+  "FIPS Bridge CLI bundle marker found at ";
 
 export const AZURE_PULL_REQUEST_NUMBER_IS_EMPTY =
   "azurePullRequestNumber is empty, setting environment.scan.pull as true";
@@ -592,6 +630,18 @@ export const EXIT_CODE_MAP = new Map<string, string>([
   [
     ErrorCode.BRIDGE_EXECUTABLE_NOT_FOUND.toString(),
     "Bridge CLI executable file could not be found at executable Bridge path",
+  ],
+  [
+    ErrorCode.FEDRAMP_BRIDGE_CLI_NOT_FIPS.toString(),
+    "FedRAMP mode requires the FIPS Bridge CLI bundle",
+  ],
+  [
+    ErrorCode.FEDRAMP_TLS_NOT_FIPS.toString(),
+    "FedRAMP mode requires a FIPS-enabled Node/OpenSSL runtime and verified TLS certificates",
+  ],
+  [
+    ErrorCode.FEDRAMP_BRIDGE_INTEGRITY_FAILED.toString(),
+    "Bridge CLI integrity verification failed",
   ],
   [
     ErrorCode.WORKSPACE_DIRECTORY_NOT_FOUND.toString(),
