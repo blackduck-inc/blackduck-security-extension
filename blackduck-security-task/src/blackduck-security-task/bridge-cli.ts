@@ -16,6 +16,7 @@ import * as constants from "./application-constant";
 import * as inputs from "./input";
 import { extractZipped, getRemoteFile, parseToBoolean } from "./utility";
 import { readFileSync, renameSync } from "fs";
+import * as crypto from "crypto";
 import { DownloadFileResponse } from "./model/download-file-response";
 import DomParser from "dom-parser";
 import * as https from "https";
@@ -24,6 +25,8 @@ import {
   ENABLE_NETWORK_AIRGAP,
   SCAN_TYPE,
   BRIDGECLI_INSTALL_DIRECTORY_KEY,
+  NETWORK_SSL_CERT_FILE,
+  NETWORK_SSL_TRUST_ALL,
 } from "./input";
 import {
   BRIDGE_CLI_DEFAULT_DIRECTORY_NOT_EXISTS,
@@ -53,10 +56,17 @@ import {
   VERSION_FILE_NOT_FOUND_AT,
   BRIDGECLI_VERSION,
   BRIDGE_CLI_ARM_VERSION_FALLBACK_MESSAGE,
+  FEDRAMP_BRIDGE_CLI_FIPS_VERIFIED,
+  FEDRAMP_BRIDGE_CLI_NOT_FIPS_ERROR,
 } from "./application-constant";
 import os from "os";
 import semver from "semver";
 import { ErrorCode } from "./enum/ErrorCodes";
+import {
+  verifyAndExtractBridgeBundle,
+  BridgeIntegrityError,
+  verifyExecutableBeforeRun,
+} from "./bridge-integrity";
 
 export class BridgeCli {
   bridgeCliExecutablePath: string;
@@ -68,14 +78,51 @@ export class BridgeCli {
   constructor() {
     this.bridgeCliExecutablePath = "";
     this.bridgeCliVersion = "";
-    this.bridgeCliArtifactoryURL =
-      "https://repo.blackduck.com/bds-integrations-release/com/blackduck/integration/bridge/binaries/bridge-cli-bundle";
+    this.bridgeCliArtifactoryURL = this.getArtifactoryBaseUrl();
     this.bridgeCliUrlPattern = this.bridgeCliArtifactoryURL.concat(
-      "/$version/bridge-cli-bundle-$version-$platform.zip",
+      "/$version/"
+        .concat(this.getBundleName())
+        .concat("-$version-$platform.zip"),
     );
     this.bridgeCliUrlLatestPattern = this.bridgeCliArtifactoryURL.concat(
-      "/latest/bridge-cli-bundle-$platform.zip",
+      "/latest/".concat(this.getBundleName()).concat("-$platform.zip"),
     );
+  }
+
+  private getBundleName(): string {
+    return inputs.ENABLE_FEDRAMP_MODE
+      ? constants.BRIDGE_CLI_FIPS_BUNDLE_NAME
+      : constants.BRIDGE_CLI_BUNDLE_NAME;
+  }
+
+  private getArtifactoryBaseUrl(): string {
+    return constants.BRIDGE_CLI_ARTIFACTORY_BASE_URL.concat("/").concat(
+      this.getBundleName(),
+    );
+  }
+
+  private withBundleName(pathConstant: string): string {
+    return pathConstant.replace(
+      constants.BRIDGE_CLI_BUNDLE_NAME,
+      this.getBundleName(),
+    );
+  }
+
+  verifyFipsRuntime(): void {
+    if (!inputs.ENABLE_FEDRAMP_MODE) {
+      return;
+    }
+    if (
+      crypto.getFips() !== 1 ||
+      NETWORK_SSL_TRUST_ALL ||
+      Boolean(NETWORK_SSL_CERT_FILE)
+    ) {
+      throw new Error(
+        constants.FEDRAMP_TLS_NOT_FIPS_ERROR.concat(constants.SPACE).concat(
+          ErrorCode.FEDRAMP_TLS_NOT_FIPS.toString(),
+        ),
+      );
+    }
   }
 
   async extractBridgeCli(fileInfo: DownloadFileResponse): Promise<string> {
@@ -88,25 +135,39 @@ export class BridgeCli {
     );
     taskLib.debug("bridgeCliFullPath: " + bridgeCliFullPath);
 
-    // Clear the existing bridge, if available
-    if (taskLib.exist(bridgeCliFullPath)) {
-      await taskLib.rmRF(bridgeCliFullPath);
-    }
-
-    await extractZipped(fileInfo.filePath, bridgeCliInstallDirectory);
-
-    if (this.bridgeCliVersion != "") {
-      const bridgeCliPathWithVersion = path.join(
-        String(bridgeCliInstallDirectory),
-        String(this.getBridgeCliSubDirectoryWithVersion()),
-      );
-      taskLib.debug("bridgeCliPathWithVersion: " + bridgeCliPathWithVersion);
-      if (taskLib.exist(bridgeCliPathWithVersion)) {
-        taskLib.debug(
-          "Renaming bridge versioned path to default bridge-cli path",
-        );
-        renameSync(bridgeCliPathWithVersion, bridgeCliFullPath);
+    const extractBundle = async (
+      archivePath: string,
+      bundlePath: string,
+    ): Promise<string> => {
+      if (taskLib.exist(bundlePath)) {
+        await taskLib.rmRF(bundlePath);
       }
+      await extractZipped(archivePath, bridgeCliInstallDirectory);
+      if (this.bridgeCliVersion != "") {
+        const bridgeCliPathWithVersion = path.join(
+          String(bridgeCliInstallDirectory),
+          String(this.getBridgeCliSubDirectoryWithVersion()),
+        );
+        taskLib.debug("bridgeCliPathWithVersion: " + bridgeCliPathWithVersion);
+        if (taskLib.exist(bridgeCliPathWithVersion)) {
+          taskLib.debug(
+            "Renaming bridge versioned path to default bridge-cli path",
+          );
+          renameSync(bridgeCliPathWithVersion, bundlePath);
+        }
+      }
+      return bundlePath;
+    };
+
+    if (inputs.ENABLE_FEDRAMP_MODE) {
+      await verifyAndExtractBridgeBundle(
+        fileInfo.filePath,
+        bridgeCliFullPath,
+        constants.BRIDGE_CLI_SIGNING_PUBLIC_KEY_PEM,
+        extractBundle,
+      );
+    } else {
+      await extractBundle(fileInfo.filePath, bridgeCliFullPath);
     }
     taskLib.debug("Bridge Executable Path: " + bridgeCliFullPath);
     return Promise.resolve(bridgeCliFullPath);
@@ -129,6 +190,12 @@ export class BridgeCli {
       );
     }
     try {
+      if (inputs.ENABLE_FEDRAMP_MODE) {
+        verifyExecutableBeforeRun(
+          executablePath,
+          path.relative(executablePath, executableBridgeCliPath),
+        );
+      }
       return await taskLib.exec(executableBridgeCliPath, command, {
         cwd: workspace,
       });
@@ -337,6 +404,18 @@ export class BridgeCli {
           bridgeUrl,
         );
         console.info(BRIDGE_CLI_DOWNLOAD_COMPLETED);
+        if (inputs.ENABLE_FEDRAMP_MODE) {
+          try {
+            await getRemoteFile(
+              tempDir,
+              bridgeUrl.concat(constants.BRIDGE_SIGNATURE_FILE_EXTENSION),
+            );
+          } catch {
+            throw new BridgeIntegrityError(
+              constants.BRIDGE_INTEGRITY_MISSING_ERROR,
+            );
+          }
+        }
         // Extracting bridge
         return await this.extractBridgeCli(downloadBridge);
       }
@@ -396,13 +475,13 @@ export class BridgeCli {
       }
       // To check whether bridge already exists with same version mentioned in bridge url
       const versionsArray = bridgeUrl.match(
-        ".*bridge-cli-bundle-([0-9.]+[a-zA-Z0-9]*).*",
+        ".*bridge-cli(?:-fips)?-bundle-([0-9.]+[a-zA-Z0-9]*).*",
       );
       if (versionsArray) {
         version = versionsArray[1];
         if (!version) {
           const regex =
-            /\w*(bridge-cli-bundle-(win64|linux64|linux_arm|macosx|macos_arm).zip)/;
+            /\w*(bridge-cli(?:-fips)?-bundle-(win64|linux64|linux_arm|macosx|macos_arm).zip)/;
           version = await this.getBridgeCliVersionFromLatestURL(
             bridgeUrl.replace(regex, "versions.txt"),
           );
@@ -442,7 +521,11 @@ export class BridgeCli {
     this.bridgeCliVersion = version;
     console.info(BRIDGECLI_VERSION, version);
     console.info(DOWNLOADING_BRIDGE_CLI);
-    console.info(BRIDGE_CLI_URL_MESSAGE.concat(bridgeUrl));
+    if (inputs.ENABLE_FEDRAMP_MODE) {
+      console.info("Using the validated FedRAMP Bridge CLI download URL");
+    } else {
+      console.info(BRIDGE_CLI_URL_MESSAGE.concat(bridgeUrl));
+    }
     return bridgeUrl;
   }
 
@@ -612,7 +695,9 @@ export class BridgeCli {
   ): Promise<boolean> {
     try {
       const contents = readFileSync(bridgeVersionFilePath, "utf-8");
-      return contents.includes("bridge-cli-bundle: ".concat(bridgeVersion));
+      return contents.includes(
+        constants.BRIDGE_CLI_BUNDLE_NAME.concat(": ").concat(bridgeVersion),
+      );
     } catch (e) {
       console.info(ERROR_READING_VERSION_FILE.concat((e as Error).message));
     }
@@ -636,7 +721,7 @@ export class BridgeCli {
           );
           const lines = htmlResponse.trim().split("\n");
           for (const line of lines) {
-            if (line.includes("bridge-cli-bundle")) {
+            if (line.includes(this.getBundleName())) {
               return line.split(":")[1].trim();
             }
           }
@@ -676,12 +761,12 @@ export class BridgeCli {
     if (osName === constants.DARWIN || osName === constants.LINUX) {
       bridgeDefaultPath = path.join(
         process.env["HOME"] as string,
-        constants.BRIDGE_CLI_DEFAULT_PATH_UNIX,
+        this.withBundleName(constants.BRIDGE_CLI_DEFAULT_PATH_UNIX),
       );
     } else if (osName === constants.WIN32) {
       bridgeDefaultPath = path.join(
         process.env["USERPROFILE"] as string,
-        constants.BRIDGE_CLI_DEFAULT_PATH_WINDOWS,
+        this.withBundleName(constants.BRIDGE_CLI_DEFAULT_PATH_WINDOWS),
       );
     }
     taskLib.debug("bridgeDefaultPath:" + bridgeDefaultPath);
@@ -697,15 +782,17 @@ export class BridgeCli {
         osName === constants.DARWIN
           ? this.getMacOsSuffix()
           : this.getLinuxOsSuffix();
-      bridgeSubDirectory =
-        constants.BRIDGE_CLI_DEFAULT_SUBDIRECTORY_PATH_UNIX.concat("-").concat(
-          osPlatform,
-        );
+      bridgeSubDirectory = this.withBundleName(
+        constants.BRIDGE_CLI_DEFAULT_SUBDIRECTORY_PATH_UNIX,
+      )
+        .concat("-")
+        .concat(osPlatform);
     } else if (osName === constants.WIN32) {
-      bridgeSubDirectory =
-        constants.BRIDGE_CLI_DEFAULT_SUBDIRECTORY_PATH_WINDOWS.concat(
-          "-",
-        ).concat(constants.WINDOWS_PLATFORM);
+      bridgeSubDirectory = this.withBundleName(
+        constants.BRIDGE_CLI_DEFAULT_SUBDIRECTORY_PATH_WINDOWS,
+      )
+        .concat("-")
+        .concat(constants.WINDOWS_PLATFORM);
     }
     taskLib.debug("bridgeSubDirectory:" + bridgeSubDirectory);
     return bridgeSubDirectory;
@@ -722,15 +809,19 @@ export class BridgeCli {
         osName === constants.DARWIN
           ? this.getMacOsSuffix()
           : this.getLinuxOsSuffix();
-      bridgeSubDirectoryWithVersion =
-        constants.BRIDGE_CLI_DEFAULT_SUBDIRECTORY_PATH_UNIX.concat(version)
-          .concat("-")
-          .concat(osPlatform);
+      bridgeSubDirectoryWithVersion = this.withBundleName(
+        constants.BRIDGE_CLI_DEFAULT_SUBDIRECTORY_PATH_UNIX,
+      )
+        .concat(version)
+        .concat("-")
+        .concat(osPlatform);
     } else if (osName === constants.WIN32) {
-      bridgeSubDirectoryWithVersion =
-        constants.BRIDGE_CLI_DEFAULT_SUBDIRECTORY_PATH_WINDOWS.concat(version)
-          .concat("-")
-          .concat(constants.WINDOWS_PLATFORM);
+      bridgeSubDirectoryWithVersion = this.withBundleName(
+        constants.BRIDGE_CLI_DEFAULT_SUBDIRECTORY_PATH_WINDOWS,
+      )
+        .concat(version)
+        .concat("-")
+        .concat(constants.WINDOWS_PLATFORM);
     }
     taskLib.debug(
       "bridgeSubDirectoryWithVersion:" + bridgeSubDirectoryWithVersion,
@@ -893,6 +984,38 @@ export class BridgeCli {
       }
     }
     return bridgeDirectoryPath;
+  }
+
+  verifyFipsBundle(bridgeCliPath: string): void {
+    if (!inputs.ENABLE_FEDRAMP_MODE) {
+      return;
+    }
+    const versionFilePath = path.join(bridgeCliPath, "versions.txt");
+    const hasExpectedBundleVersionMarker =
+      taskLib.exist(versionFilePath) &&
+      readFileSync(versionFilePath, "utf-8").includes(
+        constants.BRIDGE_CLI_BUNDLE_NAME.concat(": "),
+      );
+    if (!hasExpectedBundleVersionMarker) {
+      throw new Error(
+        FEDRAMP_BRIDGE_CLI_NOT_FIPS_ERROR.concat(bridgeCliPath)
+          .concat(constants.SPACE)
+          .concat(ErrorCode.FEDRAMP_BRIDGE_CLI_NOT_FIPS.toString()),
+      );
+    }
+    console.info(FEDRAMP_BRIDGE_CLI_FIPS_VERIFIED.concat(bridgeCliPath));
+  }
+
+  verifyBridgeCliIntegrity(bridgeCliPath: string): void {
+    if (!inputs.ENABLE_FEDRAMP_MODE) {
+      return;
+    }
+    const executableName =
+      process.platform === constants.WIN32
+        ? constants.BRIDGE_CLI_EXECUTABLE_WINDOWS
+        : constants.BRIDGE_CLI_EXECUTABLE_MAC_LINUX;
+    verifyExecutableBeforeRun(bridgeCliPath, executableName);
+    taskLib.debug("Bridge CLI manifest and executable verified");
   }
 
   private async retrySleepHelper(

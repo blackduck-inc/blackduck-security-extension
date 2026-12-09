@@ -188,6 +188,15 @@
       "groupName": "networkOptions"
     },
     {
+      "name": "fedrampMode",
+      "type": "boolean",
+      "label": "FedRAMP Mode",
+      "defaultValue": false,
+      "required": false,
+      "helpMarkDown": "Enables the FIPS Bridge CLI bundle and FedRAMP Bridge URL validation. Requires a FIPS-enabled Node/OpenSSL runtime and verified TLS; the Polaris server URL is not validated by this extension.",
+      "groupName": "networkOptions"
+    },
+    {
       "name": "scanType",
       "type": "pickList",
       "label": "Product",
