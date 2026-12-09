@@ -206,9 +206,7 @@ export function getBridgeVersion(bridgePath: string): string {
   try {
     const versionFilePath = join(bridgePath, "versions.txt");
     const content = readFileSync(versionFilePath, "utf-8");
-    const match = content.match(
-      /bridge-cli(?:-fips)?-bundle:\s*([0-9.]+[a-zA-Z0-9]*)/,
-    );
+    const match = content.match(/bridge-cli-bundle:\s*([0-9.]+[a-zA-Z0-9]*)/);
     if (match && match[1]) {
       return match[1];
     }

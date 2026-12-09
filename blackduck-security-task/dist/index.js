@@ -290,7 +290,7 @@ exports.BRIDGE_CLI_EXTRACT_DIRECTORY_NOT_FOUND = "No destination directory found
 exports.BRIDGE_CLI_INSTALL_DIRECTORY_NOT_EXISTS = "Bridge CLI Install Directory does not exist";
 exports.BRIDGE_CLI_DEFAULT_DIRECTORY_NOT_EXISTS = "Bridge CLI default directory does not exist";
 exports.FEDRAMP_BRIDGE_URL_INVALID_ERROR = "Provided Bridge CLI download URL is not valid for FedRAMP mode, expected an https URL on an approved host whose ZIP filename contains fips";
-exports.FEDRAMP_BRIDGE_CLI_NOT_FIPS_ERROR = "Bridge CLI at the resolved location is not the FIPS bundle, FedRAMP mode requires bridge-cli-fips-bundle at ";
+exports.FEDRAMP_BRIDGE_CLI_NOT_FIPS_ERROR = "Bridge CLI at the resolved location is missing the expected extracted bundle version marker (bridge-cli-bundle:), required for FedRAMP mode: ";
 exports.BRIDGE_INTEGRITY_SIGNATURE_ERROR = "Bridge CLI signature verification failed";
 exports.BRIDGE_INTEGRITY_PUBLIC_KEY_MISSING_ERROR = "Bridge CLI signing public key is not configured";
 exports.BRIDGE_INTEGRITY_MANIFEST_ERROR = "Bridge CLI integrity manifest is invalid";
@@ -326,7 +326,7 @@ exports.BLACKDUCKSCA_SARIF_REPOST_ENABLED = "BLACKDUCKSCA_REPORTS_SARIF_CREATE i
 exports.POLARISSCA_SARIF_REPORT_ENABLED = "POLARIS_REPORTS_SARIF_CREATE is enabled";
 exports.BLACKDUCKSCA_SECURITY_SCAN_COMPLETED = "Black Duck Security Scan completed";
 exports.FEDRAMP_MODE_ENABLED = "FedRAMP mode is enabled, requiring FIPS Bridge CLI and FIPS-enabled TLS";
-exports.FEDRAMP_BRIDGE_CLI_FIPS_VERIFIED = "FIPS Bridge CLI bundle marker found at ";
+exports.FEDRAMP_BRIDGE_CLI_FIPS_VERIFIED = "Expected extracted Bridge CLI version marker found at ";
 exports.AZURE_PULL_REQUEST_NUMBER_IS_EMPTY = "azurePullRequestNumber is empty, setting environment.scan.pull as true";
 //export const BRIDGE_VERSION_NOT_FOUND_ERROR = 'Skipping download as same Bridge CLI version found'
 exports.BRIDGE_EXECUTABLE_NOT_FOUND_ERROR = "Bridge executable could not be found at ";
@@ -1128,7 +1128,7 @@ class BridgeCli {
         return __awaiter(this, void 0, void 0, function* () {
             try {
                 const contents = (0, fs_1.readFileSync)(bridgeVersionFilePath, "utf-8");
-                return contents.includes(this.getBundleName().concat(": ").concat(bridgeVersion));
+                return contents.includes(constants.BRIDGE_CLI_BUNDLE_NAME.concat(": ").concat(bridgeVersion));
             }
             catch (e) {
                 console.info(application_constant_1.ERROR_READING_VERSION_FILE.concat(e.message));
@@ -1338,9 +1338,9 @@ class BridgeCli {
             return;
         }
         const versionFilePath = path.join(bridgeCliPath, "versions.txt");
-        const isFipsBundle = taskLib.exist(versionFilePath) &&
-            (0, fs_1.readFileSync)(versionFilePath, "utf-8").includes(constants.BRIDGE_CLI_FIPS_BUNDLE_NAME.concat(": "));
-        if (!isFipsBundle) {
+        const hasExpectedBundleVersionMarker = taskLib.exist(versionFilePath) &&
+            (0, fs_1.readFileSync)(versionFilePath, "utf-8").includes(constants.BRIDGE_CLI_BUNDLE_NAME.concat(": "));
+        if (!hasExpectedBundleVersionMarker) {
             throw new Error(application_constant_1.FEDRAMP_BRIDGE_CLI_NOT_FIPS_ERROR.concat(bridgeCliPath)
                 .concat(constants.SPACE)
                 .concat(ErrorCodes_1.ErrorCode.FEDRAMP_BRIDGE_CLI_NOT_FIPS.toString()));
@@ -4925,7 +4925,7 @@ function getBridgeVersion(bridgePath) {
     try {
         const versionFilePath = (0, path_1.join)(bridgePath, "versions.txt");
         const content = (0, fs_1.readFileSync)(versionFilePath, "utf-8");
-        const match = content.match(/bridge-cli(?:-fips)?-bundle:\s*([0-9.]+[a-zA-Z0-9]*)/);
+        const match = content.match(/bridge-cli-bundle:\s*([0-9.]+[a-zA-Z0-9]*)/);
         if (match && match[1]) {
             return match[1];
         }

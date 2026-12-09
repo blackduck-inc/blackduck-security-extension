@@ -448,7 +448,7 @@ export const BRIDGE_CLI_DEFAULT_DIRECTORY_NOT_EXISTS =
 export const FEDRAMP_BRIDGE_URL_INVALID_ERROR =
   "Provided Bridge CLI download URL is not valid for FedRAMP mode, expected an https URL on an approved host whose ZIP filename contains fips";
 export const FEDRAMP_BRIDGE_CLI_NOT_FIPS_ERROR =
-  "Bridge CLI at the resolved location is not the FIPS bundle, FedRAMP mode requires bridge-cli-fips-bundle at ";
+  "Bridge CLI at the resolved location is missing the expected extracted bundle version marker (bridge-cli-bundle:), required for FedRAMP mode: ";
 export const BRIDGE_INTEGRITY_SIGNATURE_ERROR =
   "Bridge CLI signature verification failed";
 export const BRIDGE_INTEGRITY_PUBLIC_KEY_MISSING_ERROR =
@@ -514,7 +514,7 @@ export const BLACKDUCKSCA_SECURITY_SCAN_COMPLETED =
 export const FEDRAMP_MODE_ENABLED =
   "FedRAMP mode is enabled, requiring FIPS Bridge CLI and FIPS-enabled TLS";
 export const FEDRAMP_BRIDGE_CLI_FIPS_VERIFIED =
-  "FIPS Bridge CLI bundle marker found at ";
+  "Expected extracted Bridge CLI version marker found at ";
 
 export const AZURE_PULL_REQUEST_NUMBER_IS_EMPTY =
   "azurePullRequestNumber is empty, setting environment.scan.pull as true";

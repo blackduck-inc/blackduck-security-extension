@@ -697,7 +697,7 @@ export class BridgeCli {
     try {
       const contents = readFileSync(bridgeVersionFilePath, "utf-8");
       return contents.includes(
-        this.getBundleName().concat(": ").concat(bridgeVersion),
+        constants.BRIDGE_CLI_BUNDLE_NAME.concat(": ").concat(bridgeVersion),
       );
     } catch (e) {
       console.info(ERROR_READING_VERSION_FILE.concat((e as Error).message));
@@ -992,12 +992,12 @@ export class BridgeCli {
       return;
     }
     const versionFilePath = path.join(bridgeCliPath, "versions.txt");
-    const isFipsBundle =
+    const hasExpectedBundleVersionMarker =
       taskLib.exist(versionFilePath) &&
       readFileSync(versionFilePath, "utf-8").includes(
-        constants.BRIDGE_CLI_FIPS_BUNDLE_NAME.concat(": "),
+        constants.BRIDGE_CLI_BUNDLE_NAME.concat(": "),
       );
-    if (!isFipsBundle) {
+    if (!hasExpectedBundleVersionMarker) {
       throw new Error(
         FEDRAMP_BRIDGE_CLI_NOT_FIPS_ERROR.concat(bridgeCliPath)
           .concat(constants.SPACE)

@@ -157,10 +157,16 @@ describe("FedRAMP mode in main run", () => {
     sinon.assert.calledOnce(executeStub);
   });
 
-  it("reads the FIPS key when resolving the Bridge CLI version", () => {
+  it("reads the standard extracted bundle key when resolving the Bridge CLI version", () => {
+    const fs = require("fs");
+    sandbox.stub(fs, "readFileSync").returns("bridge-cli-bundle: 2.0.0");
+    expect(main.getBridgeVersion("/fips/path")).equals("2.0.0");
+  });
+
+  it("does not parse the archive bundle key from extracted versions.txt", () => {
     const fs = require("fs");
     sandbox.stub(fs, "readFileSync").returns("bridge-cli-fips-bundle: 2.0.0");
-    expect(main.getBridgeVersion("/fips/path")).equals("2.0.0");
+    expect(main.getBridgeVersion("/fips/path")).equals("");
   });
 });
 

@@ -1843,8 +1843,8 @@ describe("FedRAMP FIPS Bridge CLI bundle", () => {
     sinon.assert.calledOnce(getStub);
   });
 
-  it("matches a FIPS bundle version in versions.txt", async () => {
-    sandbox.stub(fs, "readFileSync").returns("bridge-cli-fips-bundle: 2.0.0");
+  it("matches an extracted FIPS bundle's standard bundle key in versions.txt", async () => {
+    sandbox.stub(fs, "readFileSync").returns("bridge-cli-bundle: 2.0.0");
     const result = await new BridgeCli().checkIfVersionExists(
       "2.0.0",
       "/bridge",
@@ -1852,8 +1852,8 @@ describe("FedRAMP FIPS Bridge CLI bundle", () => {
     expect(result).equals(true);
   });
 
-  it("does not match a non-FIPS bundle of the same version when FedRAMP mode is on", async () => {
-    sandbox.stub(fs, "readFileSync").returns("bridge-cli-bundle: 2.0.0");
+  it("does not match the archive bundle key in an extracted versions.txt", async () => {
+    sandbox.stub(fs, "readFileSync").returns("bridge-cli-fips-bundle: 2.0.0");
     const result = await new BridgeCli().checkIfVersionExists(
       "2.0.0",
       "/bridge",
@@ -1873,18 +1873,18 @@ describe("FedRAMP FIPS Bridge CLI bundle", () => {
     );
   });
 
-  it("rejects a pre-installed non-FIPS Bridge CLI binary when FedRAMP mode is on", () => {
+  it("accepts the standard bundle key in an extracted FIPS Bridge CLI directory", () => {
     sandbox.stub(taskLib, "exist").returns(true);
     sandbox.stub(fs, "readFileSync").returns("bridge-cli-bundle: 2.0.0");
+    expect(() => new BridgeCli().verifyFipsBundle("/bridge")).to.not.throw();
+  });
+
+  it("rejects an extracted directory without the standard bundle key", () => {
+    sandbox.stub(taskLib, "exist").returns(true);
+    sandbox.stub(fs, "readFileSync").returns("bridge-cli-fips-bundle: 2.0.0");
     expect(() => new BridgeCli().verifyFipsBundle("/bridge")).to.throw(
       ErrorCode.FEDRAMP_BRIDGE_CLI_NOT_FIPS.toString(),
     );
-  });
-
-  it("accepts a FIPS Bridge CLI bundle when FedRAMP mode is on", () => {
-    sandbox.stub(taskLib, "exist").returns(true);
-    sandbox.stub(fs, "readFileSync").returns("bridge-cli-fips-bundle: 2.0.0");
-    expect(() => new BridgeCli().verifyFipsBundle("/bridge")).to.not.throw();
   });
 
   it("requires a FIPS-enabled runtime and rejects TLS verification bypasses", () => {
