@@ -121,59 +121,6 @@ export function parseManifest(manifestBytes: Buffer): BridgeManifest {
   return { files };
 }
 
-export function verifyExtractedFiles(
-  bundleDir: string,
-  publicKeyPem = constants.BRIDGE_CLI_SIGNING_PUBLIC_KEY_PEM,
-): BridgeManifest {
-  const manifestPath = path.join(
-    bundleDir,
-    constants.BRIDGE_MANIFEST_FILE_NAME,
-  );
-  const manifestSignaturePath = getSignaturePathForArchive(manifestPath);
-  if (!fs.existsSync(manifestPath) || !fs.existsSync(manifestSignaturePath)) {
-    throw new BridgeIntegrityError(constants.BRIDGE_INTEGRITY_MISSING_ERROR);
-  }
-  const manifestBytes = fs.readFileSync(manifestPath);
-  verifyDetachedSignature(manifestBytes, manifestSignaturePath, publicKeyPem);
-  const manifest = parseManifest(manifestBytes);
-
-  const manifestRelPath = constants.BRIDGE_MANIFEST_FILE_NAME;
-  const signatureRelPath = path.basename(manifestSignaturePath);
-  const normalizeComparisonPath = (filePath: string): string =>
-    process.platform === "win32" ? filePath.toLowerCase() : filePath;
-  const allowedPaths = new Set<string>([
-    normalizeComparisonPath(manifestRelPath),
-    normalizeComparisonPath(signatureRelPath),
-  ]);
-  const problems: string[] = [];
-
-  for (const entry of manifest.files) {
-    const normalized = path.normalize(entry.path);
-    allowedPaths.add(normalizeComparisonPath(normalized));
-    const fullPath = resolveBundlePath(bundleDir, normalized);
-    if (!isRegularFile(fullPath)) {
-      problems.push(`missing: ${entry.path}`);
-    } else if (sha256File(fullPath) !== entry.sha256.toLowerCase()) {
-      problems.push(`hash mismatch: ${entry.path}`);
-    }
-  }
-
-  for (const found of walkFiles(bundleDir)) {
-    const relativePath = path.relative(bundleDir, found);
-    const comparisonPath = normalizeComparisonPath(relativePath);
-    if (!allowedPaths.has(comparisonPath)) {
-      problems.push(`unexpected file: ${relativePath}`);
-    }
-  }
-
-  if (problems.length > 0) {
-    throw new BridgeIntegrityError(
-      `${constants.BRIDGE_INTEGRITY_FILES_ERROR} ${problems.join("; ")}`,
-    );
-  }
-  return manifest;
-}
-
 export function verifyExecutableBeforeRun(
   bundleDir: string,
   executableRelPath: string,
@@ -214,14 +161,14 @@ export async function verifyAndExtractBridgeBundle(
   extractDir: string,
   publicKeyPem: string,
   extract: (zipPath: string, destDir: string) => Promise<string | void>,
-): Promise<BridgeManifest> {
+): Promise<string> {
   verifyArchiveSignature(
     zipPath,
     getSignaturePathForArchive(zipPath),
     publicKeyPem,
   );
   const bundleDir = (await extract(zipPath, extractDir)) || extractDir;
-  return verifyExtractedFiles(bundleDir, publicKeyPem);
+  return bundleDir;
 }
 
 export function sha256File(filePath: string): string {
@@ -310,26 +257,4 @@ function isRegularFile(filePath: string): boolean {
   } catch {
     return false;
   }
-}
-
-function walkFiles(dir: string): string[] {
-  const results: string[] = [];
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const fullPath = path.join(dir, entry.name);
-    if (entry.isSymbolicLink()) {
-      throw new BridgeIntegrityError(
-        `${constants.BRIDGE_INTEGRITY_FILES_ERROR} symbolic links are not allowed`,
-      );
-    }
-    if (entry.isDirectory()) {
-      results.push(...walkFiles(fullPath));
-    } else if (entry.isFile()) {
-      results.push(fullPath);
-    } else {
-      throw new BridgeIntegrityError(
-        `${constants.BRIDGE_INTEGRITY_FILES_ERROR} unsupported filesystem entry`,
-      );
-    }
-  }
-  return results;
 }

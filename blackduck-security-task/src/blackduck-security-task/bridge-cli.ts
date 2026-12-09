@@ -66,7 +66,6 @@ import {
   verifyAndExtractBridgeBundle,
   BridgeIntegrityError,
   verifyExecutableBeforeRun,
-  verifyExtractedFiles,
 } from "./bridge-integrity";
 
 export class BridgeCli {
@@ -1011,8 +1010,12 @@ export class BridgeCli {
     if (!inputs.ENABLE_FEDRAMP_MODE) {
       return;
     }
-    verifyExtractedFiles(bridgeCliPath);
-    taskLib.debug("Bridge CLI manifest and extracted files verified");
+    const executableName =
+      process.platform === constants.WIN32
+        ? constants.BRIDGE_CLI_EXECUTABLE_WINDOWS
+        : constants.BRIDGE_CLI_EXECUTABLE_MAC_LINUX;
+    verifyExecutableBeforeRun(bridgeCliPath, executableName);
+    taskLib.debug("Bridge CLI manifest and executable verified");
   }
 
   private async retrySleepHelper(

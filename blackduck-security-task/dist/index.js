@@ -16,8 +16,8 @@ exports.COVERITY_INSTALL_DIRECTORY_KEY_CLASSIC_EDITOR = exports.COVERITY_INSTALL
 exports.BLACKDUCKSCA_FIXPR_MAXCOUNT_KEY = exports.BLACKDUCKSCA_FIXPR_ENABLED_KEY_CLASSIC_EDITOR = exports.BLACKDUCKSCA_FIXPR_ENABLED_KEY = exports.BLACKDUCKSCA_PRCOMMENT_ENABLED_KEY_CLASSIC_EDITOR = exports.BLACKDUCKSCA_PRCOMMENT_ENABLED_KEY = exports.BLACKDUCKSCA_SCAN_FAILURE_SEVERITIES_KEY_CLASSIC_EDITOR = exports.BLACKDUCKSCA_SCAN_FAILURE_SEVERITIES_KEY = exports.BLACKDUCKSCA_SCAN_FULL_KEY_CLASSIC_EDITOR = exports.BLACKDUCKSCA_SCAN_FULL_KEY = exports.DETECT_EXECUTION_PATH_KEY_CLASSIC_EDITOR = exports.DETECT_EXECUTION_PATH_KEY = exports.DETECT_INSTALL_DIRECTORY_KEY_CLASSIC_EDITOR = exports.DETECT_INSTALL_DIRECTORY_KEY = exports.BLACKDUCKSCA_TOKEN_KEY_CLASSIC_EDITOR = exports.BLACKDUCKSCA_TOKEN_KEY = exports.BLACKDUCKSCA_URL_KEY_CLASSIC_EDITOR = exports.BLACKDUCKSCA_URL_KEY = exports.COVERITY_ARGS_KEY_CLASSIC_EDITOR_FOR_SRM = exports.COVERITY_ARGS_KEY_CLASSIC_EDITOR_FOR_POLARIS = exports.COVERITY_ARGS_KEY_CLASSIC_EDITOR = exports.COVERITY_ARGS_KEY = exports.COVERITY_CONFIG_PATH_KEY_CLASSIC_EDITOR_FOR_SRM = exports.COVERITY_CONFIG_PATH_KEY_CLASSIC_EDITOR_FOR_POLARIS = exports.COVERITY_CONFIG_PATH_KEY_CLASSIC_EDITOR = exports.COVERITY_CONFIG_PATH_KEY = exports.COVERITY_CLEAN_COMMAND_KEY_CLASSIC_EDITOR_FOR_SRM = exports.COVERITY_CLEAN_COMMAND_KEY_CLASSIC_EDITOR_FOR_POLARIS = exports.COVERITY_CLEAN_COMMAND_KEY_CLASSIC_EDITOR = exports.COVERITY_CLEAN_COMMAND_KEY = exports.COVERITY_BUILD_COMMAND_KEY_CLASSIC_EDITOR_FOR_SRM = exports.COVERITY_BUILD_COMMAND_KEY_CLASSIC_EDITOR_FOR_POLARIS = exports.COVERITY_BUILD_COMMAND_KEY_CLASSIC_EDITOR = exports.COVERITY_BUILD_COMMAND_KEY = exports.COVERITY_VERSION_KEY_CLASSIC_EDITOR_FOR_SRM = exports.COVERITY_VERSION_KEY_CLASSIC_EDITOR_FOR_POLARIS = exports.COVERITY_VERSION_KEY_CLASSIC_EDITOR = exports.COVERITY_VERSION_KEY = exports.COVERITY_LOCAL_KEY_CLASSIC_EDITOR = exports.COVERITY_LOCAL_KEY = exports.COVERITY_PRCOMMENT_IMPACTS_KEY_CLASSIC_EDITOR = exports.COVERITY_PRCOMMENT_IMPACTS_KEY = exports.COVERITY_PRCOMMENT_ENABLED_KEY_CLASSIC_EDITOR = exports.COVERITY_PRCOMMENT_ENABLED_KEY = exports.COVERITY_PROJECT_DIRECTORY_KEY_CLASSIC_EDITOR = exports.COVERITY_WAITFORSCAN_KEY_CLASSIC_EDITOR = exports.COVERITY_WAITFORSCAN_KEY = exports.COVERITY_POLICY_VIEW_KEY_CLASSIC_EDITOR = exports.COVERITY_POLICY_VIEW_KEY = exports.COVERITY_EXECUTION_PATH_KEY_CLASSIC_EDITOR = exports.COVERITY_EXECUTION_PATH_KEY = void 0;
 exports.BLACKDUCKSCA_INCLUDE_DIAGNOSTICS_KEY_CLASSIC_EDITOR = exports.POLARIS_INCLUDE_DIAGNOSTICS_KEY_CLASSIC_EDITOR = exports.INCLUDE_DIAGNOSTICS_KEY = exports.SRM_PROJECT_DIRECTORY_KEY_CLASSIC_EDITOR = exports.SRM_WAITFORSCAN_KEY_CLASSIC_EDITOR = exports.SRM_WAITFORSCAN_KEY = exports.SRM_BRANCH_PARENT_KEY_CLASSIC_EDITOR = exports.SRM_BRANCH_PARENT_KEY = exports.SRM_BRANCH_NAME_KEY_CLASSIC_EDITOR = exports.SRM_BRANCH_NAME_KEY = exports.SRM_PROJECT_ID_KEY_CLASSIC_EDITOR = exports.SRM_PROJECT_ID_KEY = exports.SRM_PROJECT_NAME_KEY_CLASSIC_EDITOR = exports.SRM_PROJECT_NAME_KEY = exports.SRM_ASSESSMENT_TYPES_KEY_CLASSIC_EDITOR = exports.SRM_ASSESSMENT_TYPES_KEY = exports.SRM_APIKEY_KEY_CLASSIC_EDITOR = exports.SRM_APIKEY_KEY = exports.SRM_URL_KEY_CLASSIC_EDITOR = exports.SRM_URL_KEY = exports.DETECT_ARGS_KEY_CLASSIC_EDITOR_FOR_SRM = exports.DETECT_ARGS_KEY_CLASSIC_EDITOR_FOR_POLARIS = exports.DETECT_ARGS_KEY_CLASSIC_EDITOR = exports.DETECT_ARGS_KEY = exports.DETECT_CONFIG_PATH_KEY_CLASSIC_EDITOR_FOR_SRM = exports.DETECT_CONFIG_PATH_KEY_CLASSIC_EDITOR_FOR_POLARIS = exports.DETECT_CONFIG_PATH_KEY_CLASSIC_EDITOR = exports.DETECT_CONFIG_PATH_KEY = exports.DETECT_DEPTH_KEY_CLASSIC_EDITOR_FOR_SRM = exports.DETECT_DEPTH_KEY_CLASSIC_EDITOR_FOR_POLARIS = exports.DETECT_DEPTH_KEY_CLASSIC_EDITOR = exports.DETECT_SEARCH_DEPTH_KEY = exports.BLACKDUCKSCA_REPORTS_SARIF_GROUP_SCA_ISSUES_KEY_CLASSIC_EDITOR = exports.BLACKDUCKSCA_REPORTS_SARIF_GROUP_SCA_ISSUES_KEY = exports.BLACKDUCKSCA_REPORTS_SARIF_SEVERITIES_KEY_CLASSIC_EDITOR = exports.BLACKDUCKSCA_REPORTS_SARIF_SEVERITIES_KEY = exports.BLACKDUCKSCA_REPORTS_SARIF_FILE_PATH_KEY_CLASSIC_EDITOR = exports.BLACKDUCKSCA_REPORTS_SARIF_FILE_PATH_KEY = exports.BLACKDUCKSCA_REPORTS_SARIF_CREATE_KEY_CLASSIC_EDITOR = exports.BLACKDUCKSCA_REPORTS_SARIF_CREATE_KEY = exports.BLACKDUCKSCA_PROJECT_DIRECTORY_KEY_CLASSIC_EDITOR = exports.BLACKDUCKSCA_WAITFORSCAN_KEY_CLASSIC_EDITOR = exports.BLACKDUCKSCA_WAITFORSCAN_KEY = exports.BLACKDUCKSCA_FIXPR_UPGRADE_GUIDANCE_KEY_CLASSIC_EDITOR = exports.BLACKDUCKSCA_FIXPR_UPGRADE_GUIDANCE_KEY = exports.BLACKDUCKSCA_FIXPR_FILTER_SEVERITIES_KEY_CLASSIC_EDITOR = exports.BLACKDUCKSCA_FIXPR_FILTER_SEVERITIES_KEY = exports.BLACKDUCKSCA_FIXPR_CREATE_SINGLE_PR_KEY_CLASSIC_EDITOR = exports.BLACKDUCKSCA_FIXPR_CREATE_SINGLE_PR_KEY = exports.BLACKDUCKSCA_FIXPR_MAXCOUNT_KEY_CLASSIC_EDITOR = void 0;
 exports.INVALID_BRIDGE_CLI_URL = exports.INVALID_BRIDGE_CLI_URL_SPECIFIED_OS = exports.EMPTY_BRIDGE_CLI_URL = exports.BRIDGE_CLI_EXECUTABLE_FILE_NOT_FOUND = exports.BRIDGE_CLI_VERSION_NOT_FOUND = exports.MISSING_AZURE_TOKEN_FOR_FIX_PR_AND_PR_COMMENT = exports.FEDRAMP_ALLOWED_BRIDGE_CLI_HOSTS = exports.FEDRAMP_MODE_KEY_CLASSIC_EDITOR = exports.FEDRAMP_MODE_KEY = exports.NETWORK_SSL_TRUST_ALL_KEY_CLASSIC_EDITOR = exports.NETWORK_SSL_TRUST_ALL_KEY = exports.NETWORK_SSL_CERT_FILE_KEY_CLASSIC_EDITOR = exports.NETWORK_SSL_CERT_FILE_KEY = exports.BLACKDUCKSCA_SECURITY_SCAN_AZURE_DEVOPS_DOCS_URL = exports.DEFAULT_AZURE_API_URL = exports.MIN_SUPPORTED_BRIDGE_CLI_LINUX_ARM_VERSION = exports.MIN_SUPPORTED_BRIDGE_CLI_MAC_ARM_VERSION = exports.DARWIN = exports.LINUX = exports.WIN32 = exports.MAC_INTEL_PLATFORM = exports.MAC_ARM_PLATFORM = exports.LINUX_ARM_PLATFORM = exports.LINUX_PLATFORM = exports.WINDOWS_PLATFORM = exports.NON_RETRY_HTTP_CODES = exports.RETRY_COUNT = exports.RETRY_DELAY_IN_MILLISECONDS = exports.SARIF_UPLOAD_FOLDER_ARTIFACT_NAME = exports.DEFAULT_POLARIS_SARIF_GENERATOR_DIRECTORY = exports.DEFAULT_BLACKDUCK_SARIF_GENERATOR_DIRECTORY = exports.SARIF_DEFAULT_FILE_NAME = exports.BRIDGE_CLI_LOCAL_DIRECTORY = exports.UPLOAD_FOLDER_ARTIFACT_NAME = exports.BRIDGECLI_INSTALL_DIRECTORY_KEY_CLASSIC_EDITOR = exports.BRIDGECLI_INSTALL_DIRECTORY_KEY = exports.SRM_MARK_BUILD_STATUS_KEY_CLASSIC_EDITOR = exports.COVERITY_MARK_BUILD_STATUS_KEY_CLASSIC_EDITOR = exports.BLACKDUCKSCA_MARK_BUILD_STATUS_KEY_CLASSIC_EDITOR = exports.POLARIS_MARK_BUILD_STATUS_KEY_CLASSIC_EDITOR = exports.MARK_BUILD_STATUS_KEY = exports.RETURN_STATUS_KEY = exports.BRIDGECLI_DOWNLOAD_VERSION_KEY_CLASSIC_EDITOR = exports.BRIDGECLI_DOWNLOAD_VERSION_KEY = exports.BRIDGECLI_DOWNLOAD_URL_KEY_CLASSIC_EDITOR = exports.BRIDGECLI_DOWNLOAD_URL_KEY = exports.NETWORK_AIRGAP_KEY_CLASSIC_EDITOR = exports.NETWORK_AIRGAP_KEY = exports.SRM_INCLUDE_DIAGNOSTICS_KEY_CLASSIC_EDITOR = exports.COVERITY_INCLUDE_DIAGNOSTICS_KEY_CLASSIC_EDITOR = void 0;
-exports.SCAN_TYPE_REQUIRED_ERROR = exports.BRIDGE_DEFAULT_DIRECTORY_NOT_FOUND_ERROR = exports.BRIDGE_INSTALL_DIRECTORY_NOT_FOUND_ERROR = exports.BRIDGE_EXECUTABLE_NOT_FOUND_ERROR = exports.AZURE_PULL_REQUEST_NUMBER_IS_EMPTY = exports.FEDRAMP_BRIDGE_CLI_FIPS_VERIFIED = exports.FEDRAMP_MODE_ENABLED = exports.BLACKDUCKSCA_SECURITY_SCAN_COMPLETED = exports.POLARISSCA_SARIF_REPORT_ENABLED = exports.BLACKDUCKSCA_SARIF_REPOST_ENABLED = exports.NETWORK_AIR_GAP_ENABLED_SKIP_DOWNLOAD_BRIDGE_CLI = exports.UNABLE_TO_FIND_PULL_REQUEST_INFO = exports.GETTING_ALL_BRIDGE_VERSIONS_RETRY = exports.UNABLE_TO_GET_RECENT_BRIDGE_VERSION = exports.GETTING_LATEST_BRIDGE_VERSIONS_RETRY = exports.ERROR_READING_VERSION_FILE = exports.VERSION_FILE_NOT_FOUND_AT = exports.VERSION_FILE_FOUND_AT = exports.LOOKING_FOR_BRIDGE_CLI_DEFAULT_PATH = exports.LOOKING_FOR_BRIDGE_CLI_INSTALL_DIR = exports.BRIDGE_CLI_FOUND_AT = exports.BRIDGE_CLI_DOWNLOAD_COMPLETED = exports.BRIDGECLI_VERSION = exports.BRIDGE_CLI_URL_MESSAGE = exports.BRIDGE_CLI_EXTRACTION_COMPLETED = exports.EXTRACTING_BRIDGE_CLI_ARCHIVE = exports.DOWNLOADING_BRIDGE_CLI = exports.CHECK_LATEST_BRIDGE_CLI_VERSION = exports.SKIP_DOWNLOAD_BRIDGE_CLI_WHEN_VERSION_NOT_FOUND = exports.FAILED_TO_GET_PULL_REQUEST_INFO = exports.MISSING_BOOL_VALUE = exports.REQUIRE_ONE_SCAN_TYPE = exports.INVALID_BLACKDUCKSCA_SCAN_FAILURE_SEVERITIES = exports.FEDRAMP_TLS_NOT_FIPS_ERROR = exports.BRIDGE_INTEGRITY_EXECUTABLE_ERROR = exports.BRIDGE_INTEGRITY_FILES_ERROR = exports.BRIDGE_INTEGRITY_MISSING_ERROR = exports.BRIDGE_INTEGRITY_MANIFEST_ERROR = exports.BRIDGE_INTEGRITY_PUBLIC_KEY_MISSING_ERROR = exports.BRIDGE_INTEGRITY_SIGNATURE_ERROR = exports.FEDRAMP_BRIDGE_CLI_NOT_FIPS_ERROR = exports.FEDRAMP_BRIDGE_URL_INVALID_ERROR = exports.BRIDGE_CLI_DEFAULT_DIRECTORY_NOT_EXISTS = exports.BRIDGE_CLI_INSTALL_DIRECTORY_NOT_EXISTS = exports.BRIDGE_CLI_EXTRACT_DIRECTORY_NOT_FOUND = exports.WORKSPACE_DIR_NOT_FOUND = exports.BRIDGE_CLI_DOWNLOAD_FAILED_RETRY = exports.BRIDGE_CLI_DOWNLOAD_FAILED = exports.BRIDGE_CLI_ZIP_NOT_FOUND_FOR_EXTRACT = exports.WORKFLOW_FAILED = void 0;
-exports.COVERITY_PRCOMMENT_NEW_FORMAT_VERSION = exports.ASSESSMENT_MODE_UNSUPPORTED_BRIDGE_VERSION = exports.VERSION = exports.INTEGRATIONS_ADO_EE = exports.INTEGRATIONS_ADO_CLOUD = exports.ADO_SERVICES_URL = exports.INTEGRATIONS_CLI_LOCAL_DIRECTORY = exports.INTEGRATIONS_DEFAULT_POLARIS_SARIF_GENERATOR_DIRECTORY = exports.INTEGRATIONS_DEFAULT_BLACKDUCKSCA_SARIF_GENERATOR_DIRECTORY = exports.INTEGRATIONS_BLACKDUCKSCA_DEFAULT_SARIF_FILE_PATH = exports.INTEGRATIONS_POLARIS_DEFAULT_SARIF_FILE_PATH = exports.NETWORK_SSL_VALIDATION_ERROR_MESSAGE = exports.BRIDGE_CLI_ARM_VERSION_FALLBACK_MESSAGE = exports.EXIT_CODE_MAP = exports.SARIF_GAS_API_RATE_LIMIT_FOR_ERROR = exports.PROVIDED_BLACKDUCKSCA_FAILURE_SEVERITIES_ERROR = exports.MISSING_BOOLEAN_VALUE_ERROR = exports.INVALID_VALUE_ERROR = exports.BRIDGE_DOWNLOAD_RETRY_ERROR = void 0;
+exports.BRIDGE_DOWNLOAD_RETRY_ERROR = exports.SCAN_TYPE_REQUIRED_ERROR = exports.BRIDGE_DEFAULT_DIRECTORY_NOT_FOUND_ERROR = exports.BRIDGE_INSTALL_DIRECTORY_NOT_FOUND_ERROR = exports.BRIDGE_EXECUTABLE_NOT_FOUND_ERROR = exports.AZURE_PULL_REQUEST_NUMBER_IS_EMPTY = exports.FEDRAMP_BRIDGE_CLI_FIPS_VERIFIED = exports.FEDRAMP_MODE_ENABLED = exports.BLACKDUCKSCA_SECURITY_SCAN_COMPLETED = exports.POLARISSCA_SARIF_REPORT_ENABLED = exports.BLACKDUCKSCA_SARIF_REPOST_ENABLED = exports.NETWORK_AIR_GAP_ENABLED_SKIP_DOWNLOAD_BRIDGE_CLI = exports.UNABLE_TO_FIND_PULL_REQUEST_INFO = exports.GETTING_ALL_BRIDGE_VERSIONS_RETRY = exports.UNABLE_TO_GET_RECENT_BRIDGE_VERSION = exports.GETTING_LATEST_BRIDGE_VERSIONS_RETRY = exports.ERROR_READING_VERSION_FILE = exports.VERSION_FILE_NOT_FOUND_AT = exports.VERSION_FILE_FOUND_AT = exports.LOOKING_FOR_BRIDGE_CLI_DEFAULT_PATH = exports.LOOKING_FOR_BRIDGE_CLI_INSTALL_DIR = exports.BRIDGE_CLI_FOUND_AT = exports.BRIDGE_CLI_DOWNLOAD_COMPLETED = exports.BRIDGECLI_VERSION = exports.BRIDGE_CLI_URL_MESSAGE = exports.BRIDGE_CLI_EXTRACTION_COMPLETED = exports.EXTRACTING_BRIDGE_CLI_ARCHIVE = exports.DOWNLOADING_BRIDGE_CLI = exports.CHECK_LATEST_BRIDGE_CLI_VERSION = exports.SKIP_DOWNLOAD_BRIDGE_CLI_WHEN_VERSION_NOT_FOUND = exports.FAILED_TO_GET_PULL_REQUEST_INFO = exports.MISSING_BOOL_VALUE = exports.REQUIRE_ONE_SCAN_TYPE = exports.INVALID_BLACKDUCKSCA_SCAN_FAILURE_SEVERITIES = exports.FEDRAMP_TLS_NOT_FIPS_ERROR = exports.BRIDGE_INTEGRITY_EXECUTABLE_ERROR = exports.BRIDGE_INTEGRITY_MISSING_ERROR = exports.BRIDGE_INTEGRITY_MANIFEST_ERROR = exports.BRIDGE_INTEGRITY_PUBLIC_KEY_MISSING_ERROR = exports.BRIDGE_INTEGRITY_SIGNATURE_ERROR = exports.FEDRAMP_BRIDGE_CLI_NOT_FIPS_ERROR = exports.FEDRAMP_BRIDGE_URL_INVALID_ERROR = exports.BRIDGE_CLI_DEFAULT_DIRECTORY_NOT_EXISTS = exports.BRIDGE_CLI_INSTALL_DIRECTORY_NOT_EXISTS = exports.BRIDGE_CLI_EXTRACT_DIRECTORY_NOT_FOUND = exports.WORKSPACE_DIR_NOT_FOUND = exports.BRIDGE_CLI_DOWNLOAD_FAILED_RETRY = exports.BRIDGE_CLI_DOWNLOAD_FAILED = exports.BRIDGE_CLI_ZIP_NOT_FOUND_FOR_EXTRACT = exports.WORKFLOW_FAILED = void 0;
+exports.COVERITY_PRCOMMENT_NEW_FORMAT_VERSION = exports.ASSESSMENT_MODE_UNSUPPORTED_BRIDGE_VERSION = exports.VERSION = exports.INTEGRATIONS_ADO_EE = exports.INTEGRATIONS_ADO_CLOUD = exports.ADO_SERVICES_URL = exports.INTEGRATIONS_CLI_LOCAL_DIRECTORY = exports.INTEGRATIONS_DEFAULT_POLARIS_SARIF_GENERATOR_DIRECTORY = exports.INTEGRATIONS_DEFAULT_BLACKDUCKSCA_SARIF_GENERATOR_DIRECTORY = exports.INTEGRATIONS_BLACKDUCKSCA_DEFAULT_SARIF_FILE_PATH = exports.INTEGRATIONS_POLARIS_DEFAULT_SARIF_FILE_PATH = exports.NETWORK_SSL_VALIDATION_ERROR_MESSAGE = exports.BRIDGE_CLI_ARM_VERSION_FALLBACK_MESSAGE = exports.EXIT_CODE_MAP = exports.SARIF_GAS_API_RATE_LIMIT_FOR_ERROR = exports.PROVIDED_BLACKDUCKSCA_FAILURE_SEVERITIES_ERROR = exports.MISSING_BOOLEAN_VALUE_ERROR = exports.INVALID_VALUE_ERROR = void 0;
 const ErrorCodes_1 = __nccwpck_require__(7150);
 const path_1 = __importDefault(__nccwpck_require__(6928));
 exports.BRIDGE_CLI_BUNDLE_NAME = "bridge-cli-bundle";
@@ -295,7 +295,6 @@ exports.BRIDGE_INTEGRITY_SIGNATURE_ERROR = "Bridge CLI signature verification fa
 exports.BRIDGE_INTEGRITY_PUBLIC_KEY_MISSING_ERROR = "Bridge CLI signing public key is not configured";
 exports.BRIDGE_INTEGRITY_MANIFEST_ERROR = "Bridge CLI integrity manifest is invalid";
 exports.BRIDGE_INTEGRITY_MISSING_ERROR = "Bridge CLI integrity metadata is missing";
-exports.BRIDGE_INTEGRITY_FILES_ERROR = "Bridge CLI integrity verification failed";
 exports.BRIDGE_INTEGRITY_EXECUTABLE_ERROR = "Bridge CLI executable integrity verification failed:";
 exports.FEDRAMP_TLS_NOT_FIPS_ERROR = "FedRAMP mode requires a FIPS-enabled Node/OpenSSL runtime and verified TLS certificates; NETWORK_SSL_TRUST_ALL must be false and NETWORK_SSL_CERT_FILE cannot be used";
 exports.INVALID_BLACKDUCKSCA_SCAN_FAILURE_SEVERITIES = "Provided value is not valid - BLACKDUCKSCA_SCAN_FAILURE_SEVERITIES";
@@ -1351,8 +1350,11 @@ class BridgeCli {
         if (!inputs.ENABLE_FEDRAMP_MODE) {
             return;
         }
-        (0, bridge_integrity_1.verifyExtractedFiles)(bridgeCliPath);
-        taskLib.debug("Bridge CLI manifest and extracted files verified");
+        const executableName = process.platform === constants.WIN32
+            ? constants.BRIDGE_CLI_EXECUTABLE_WINDOWS
+            : constants.BRIDGE_CLI_EXECUTABLE_MAC_LINUX;
+        (0, bridge_integrity_1.verifyExecutableBeforeRun)(bridgeCliPath, executableName);
+        taskLib.debug("Bridge CLI manifest and executable verified");
     }
     retrySleepHelper(message, retryCountLocal, retryDelay) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -1426,7 +1428,6 @@ exports.BridgeIntegrityError = void 0;
 exports.getSignaturePathForArchive = getSignaturePathForArchive;
 exports.verifyArchiveSignature = verifyArchiveSignature;
 exports.parseManifest = parseManifest;
-exports.verifyExtractedFiles = verifyExtractedFiles;
 exports.verifyExecutableBeforeRun = verifyExecutableBeforeRun;
 exports.verifyAndExtractBridgeBundle = verifyAndExtractBridgeBundle;
 exports.sha256File = sha256File;
@@ -1511,46 +1512,6 @@ function parseManifest(manifestBytes) {
     }
     return { files };
 }
-function verifyExtractedFiles(bundleDir, publicKeyPem = constants.BRIDGE_CLI_SIGNING_PUBLIC_KEY_PEM) {
-    const manifestPath = path.join(bundleDir, constants.BRIDGE_MANIFEST_FILE_NAME);
-    const manifestSignaturePath = getSignaturePathForArchive(manifestPath);
-    if (!fs.existsSync(manifestPath) || !fs.existsSync(manifestSignaturePath)) {
-        throw new BridgeIntegrityError(constants.BRIDGE_INTEGRITY_MISSING_ERROR);
-    }
-    const manifestBytes = fs.readFileSync(manifestPath);
-    verifyDetachedSignature(manifestBytes, manifestSignaturePath, publicKeyPem);
-    const manifest = parseManifest(manifestBytes);
-    const manifestRelPath = constants.BRIDGE_MANIFEST_FILE_NAME;
-    const signatureRelPath = path.basename(manifestSignaturePath);
-    const normalizeComparisonPath = (filePath) => process.platform === "win32" ? filePath.toLowerCase() : filePath;
-    const allowedPaths = new Set([
-        normalizeComparisonPath(manifestRelPath),
-        normalizeComparisonPath(signatureRelPath),
-    ]);
-    const problems = [];
-    for (const entry of manifest.files) {
-        const normalized = path.normalize(entry.path);
-        allowedPaths.add(normalizeComparisonPath(normalized));
-        const fullPath = resolveBundlePath(bundleDir, normalized);
-        if (!isRegularFile(fullPath)) {
-            problems.push(`missing: ${entry.path}`);
-        }
-        else if (sha256File(fullPath) !== entry.sha256.toLowerCase()) {
-            problems.push(`hash mismatch: ${entry.path}`);
-        }
-    }
-    for (const found of walkFiles(bundleDir)) {
-        const relativePath = path.relative(bundleDir, found);
-        const comparisonPath = normalizeComparisonPath(relativePath);
-        if (!allowedPaths.has(comparisonPath)) {
-            problems.push(`unexpected file: ${relativePath}`);
-        }
-    }
-    if (problems.length > 0) {
-        throw new BridgeIntegrityError(`${constants.BRIDGE_INTEGRITY_FILES_ERROR} ${problems.join("; ")}`);
-    }
-    return manifest;
-}
 function verifyExecutableBeforeRun(bundleDir, executableRelPath, publicKeyPem = constants.BRIDGE_CLI_SIGNING_PUBLIC_KEY_PEM) {
     const manifestPath = path.join(bundleDir, constants.BRIDGE_MANIFEST_FILE_NAME);
     const manifestSignaturePath = getSignaturePathForArchive(manifestPath);
@@ -1574,7 +1535,7 @@ function verifyAndExtractBridgeBundle(zipPath, extractDir, publicKeyPem, extract
     return __awaiter(this, void 0, void 0, function* () {
         verifyArchiveSignature(zipPath, getSignaturePathForArchive(zipPath), publicKeyPem);
         const bundleDir = (yield extract(zipPath, extractDir)) || extractDir;
-        return verifyExtractedFiles(bundleDir, publicKeyPem);
+        return bundleDir;
     });
 }
 function sha256File(filePath) {
@@ -1641,25 +1602,6 @@ function isRegularFile(filePath) {
     catch (_a) {
         return false;
     }
-}
-function walkFiles(dir) {
-    const results = [];
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        const fullPath = path.join(dir, entry.name);
-        if (entry.isSymbolicLink()) {
-            throw new BridgeIntegrityError(`${constants.BRIDGE_INTEGRITY_FILES_ERROR} symbolic links are not allowed`);
-        }
-        if (entry.isDirectory()) {
-            results.push(...walkFiles(fullPath));
-        }
-        else if (entry.isFile()) {
-            results.push(fullPath);
-        }
-        else {
-            throw new BridgeIntegrityError(`${constants.BRIDGE_INTEGRITY_FILES_ERROR} unsupported filesystem entry`);
-        }
-    }
-    return results;
 }
 
 

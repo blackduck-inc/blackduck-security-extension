@@ -19,7 +19,6 @@ import {
   verifyAndExtractBridgeBundle,
   verifyArchiveSignature,
   verifyExecutableBeforeRun,
-  verifyExtractedFiles,
 } from "../../../src/blackduck-security-task/bridge-integrity";
 
 describe("Bridge CLI integrity verification", () => {
@@ -37,25 +36,30 @@ describe("Bridge CLI integrity verification", () => {
     fs.writeFileSync(signaturePath, signature);
   }
 
-  function writeSignedManifest(): void {
+  function writeSignedManifest(includeAdapter = false): void {
     const executablePath = path.join(bundleDir, "bin", "bridge-cli");
     fs.mkdirSync(path.dirname(executablePath), { recursive: true });
     fs.writeFileSync(executablePath, "test bridge executable");
+    const files = [
+      {
+        path: "bin/bridge-cli",
+        sha256: sha256File(executablePath),
+      },
+    ];
+    if (includeAdapter) {
+      const adapterPath = path.join(bundleDir, "adapters", "test-adapter");
+      fs.mkdirSync(path.dirname(adapterPath), { recursive: true });
+      fs.writeFileSync(adapterPath, "test adapter executable");
+      files.push({
+        path: "adapters/test-adapter",
+        sha256: sha256File(adapterPath),
+      });
+    }
     const manifestPath = path.join(
       bundleDir,
       constants.BRIDGE_MANIFEST_FILE_NAME,
     );
-    fs.writeFileSync(
-      manifestPath,
-      JSON.stringify({
-        files: [
-          {
-            path: "bin/bridge-cli",
-            sha256: sha256File(executablePath),
-          },
-        ],
-      }),
-    );
+    fs.writeFileSync(manifestPath, JSON.stringify({ files }));
     signFile(manifestPath, getSignaturePathForArchive(manifestPath));
   }
 
@@ -79,9 +83,9 @@ describe("Bridge CLI integrity verification", () => {
     fs.rmSync(tempDir, { recursive: true, force: true });
   });
 
-  it("verifies the signed archive before extraction, then verifies the manifest and files", async () => {
+  it("verifies the signed archive before extraction", async () => {
     let extractionRan = false;
-    const manifest = await verifyAndExtractBridgeBundle(
+    const extractedDir = await verifyAndExtractBridgeBundle(
       archivePath,
       bundleDir,
       publicKeyPem,
@@ -95,7 +99,10 @@ describe("Bridge CLI integrity verification", () => {
     );
 
     expect(extractionRan).to.equal(true);
-    expect(manifest.files).to.have.length(1);
+    expect(extractedDir).to.equal(bundleDir);
+    expect(
+      fs.existsSync(path.join(bundleDir, constants.BRIDGE_MANIFEST_FILE_NAME)),
+    ).to.equal(true);
     expect(() =>
       verifyExecutableBeforeRun(bundleDir, "bin/bridge-cli", publicKeyPem),
     ).not.to.throw();
@@ -161,23 +168,26 @@ describe("Bridge CLI integrity verification", () => {
     ).to.throw(constants.BRIDGE_INTEGRITY_MANIFEST_ERROR);
   });
 
-  it("rejects changed and unexpected extracted files", () => {
+  it("authenticates the manifest and validates only Bridge CLI, leaving adapter checks to Bridge", () => {
     fs.mkdirSync(bundleDir, { recursive: true });
-    writeSignedManifest();
-    expect(verifyExtractedFiles(bundleDir, publicKeyPem).files).to.have.length(
-      1,
+    writeSignedManifest(true);
+    expect(() =>
+      verifyExecutableBeforeRun(bundleDir, "bin/bridge-cli", publicKeyPem),
+    ).not.to.throw();
+
+    fs.writeFileSync(
+      path.join(bundleDir, "adapters", "test-adapter"),
+      "tampered adapter",
     );
+    fs.writeFileSync(path.join(bundleDir, "unlisted-adapter"), "extra adapter");
+    expect(() =>
+      verifyExecutableBeforeRun(bundleDir, "bin/bridge-cli", publicKeyPem),
+    ).not.to.throw();
 
     fs.writeFileSync(path.join(bundleDir, "bin", "bridge-cli"), "tampered");
-    expect(() => verifyExtractedFiles(bundleDir, publicKeyPem)).to.throw(
-      "hash mismatch",
-    );
-
-    writeSignedManifest();
-    fs.writeFileSync(path.join(bundleDir, "unexpected.txt"), "unlisted");
-    expect(() => verifyExtractedFiles(bundleDir, publicKeyPem)).to.throw(
-      "unexpected file: unexpected.txt",
-    );
+    expect(() =>
+      verifyExecutableBeforeRun(bundleDir, "bin/bridge-cli", publicKeyPem),
+    ).to.throw("hash mismatch for");
   });
 
   it("rechecks the executable hash immediately before execution", () => {
@@ -219,9 +229,9 @@ describe("Bridge CLI integrity verification", () => {
 
   it("fails closed when extracted manifest metadata is missing", () => {
     fs.mkdirSync(bundleDir, { recursive: true });
-    expect(() => verifyExtractedFiles(bundleDir, publicKeyPem)).to.throw(
-      constants.BRIDGE_INTEGRITY_MISSING_ERROR,
-    );
+    expect(() =>
+      verifyExecutableBeforeRun(bundleDir, "bin/bridge-cli", publicKeyPem),
+    ).to.throw(constants.BRIDGE_INTEGRITY_MISSING_ERROR);
 
     fs.writeFileSync(
       path.join(bundleDir, constants.BRIDGE_MANIFEST_FILE_NAME),

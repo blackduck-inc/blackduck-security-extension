@@ -457,8 +457,6 @@ export const BRIDGE_INTEGRITY_MANIFEST_ERROR =
   "Bridge CLI integrity manifest is invalid";
 export const BRIDGE_INTEGRITY_MISSING_ERROR =
   "Bridge CLI integrity metadata is missing";
-export const BRIDGE_INTEGRITY_FILES_ERROR =
-  "Bridge CLI integrity verification failed";
 export const BRIDGE_INTEGRITY_EXECUTABLE_ERROR =
   "Bridge CLI executable integrity verification failed:";
 export const FEDRAMP_TLS_NOT_FIPS_ERROR =
