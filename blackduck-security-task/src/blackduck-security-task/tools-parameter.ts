@@ -709,6 +709,26 @@ export class BridgeCliToolsParameter {
           .concat(ErrorCode.INVALID_POLARIS_FIXPR_MAXCOUNT.toString()),
       );
     }
+    let fixPRFilterConfidence: string | undefined;
+    if (inputs.POLARIS_FIXPR_FILTER_CONFIDENCE) {
+      const confidenceInput =
+        inputs.POLARIS_FIXPR_FILTER_CONFIDENCE.toLowerCase();
+      fixPRFilterConfidence =
+        constants.POLARIS_FIXPR_FILTER_CONFIDENCE_VALUES.find(
+          (value) => value.toLowerCase() === confidenceInput,
+        );
+      if (!fixPRFilterConfidence) {
+        throw new Error(
+          INVALID_VALUE_ERROR.concat(
+            constants.POLARIS_FIXPR_FILTER_CONFIDENCE_KEY,
+          )
+            .concat(constants.SPACE)
+            .concat(
+              ErrorCode.INVALID_POLARIS_FIXPR_FILTER_CONFIDENCE.toString(),
+            ),
+        );
+      }
+    }
     const polarisFixPrData: PolarisFixPrData = {};
     polarisFixPrData.enabled = true;
     if (inputs.POLARIS_FIXPR_MAXCOUNT) {
@@ -730,7 +750,11 @@ export class BridgeCliToolsParameter {
       inputs.POLARIS_FIXPR_FILTER_ISSUETYPES,
     );
 
-    if (fixPRFilterSeverities.length > 0 || fixPRFilterIssueTypes.length > 0) {
+    if (
+      fixPRFilterSeverities.length > 0 ||
+      fixPRFilterIssueTypes.length > 0 ||
+      fixPRFilterConfidence
+    ) {
       if (!polarisFixPrData.filter) {
         polarisFixPrData.filter = {};
       }
@@ -739,6 +763,9 @@ export class BridgeCliToolsParameter {
       }
       if (fixPRFilterIssueTypes.length > 0) {
         polarisFixPrData.filter.issueTypes = fixPRFilterIssueTypes;
+      }
+      if (fixPRFilterConfidence) {
+        polarisFixPrData.filter.confidence = fixPRFilterConfidence;
       }
     }
     return polarisFixPrData;

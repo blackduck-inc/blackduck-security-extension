@@ -543,6 +543,16 @@
       "groupName": "polarisFixPR"
     },
     {
+      "name": "polarisFixPrFilterConfidence",
+      "type": "string",
+      "label": "Confidence level to filter",
+      "defaultValue": "High",
+      "required": false,
+      "helpMarkDown": "Confidence level of issues for which Fix PR(s) are created. Accepted values (case-insensitive): High, Medium, Low. Default is \"High\".",
+      "visibleRule": "polarisFixPrEnabled = true",
+      "groupName": "polarisFixPR"
+    },
+    {
       "name": "polarisPrCommentFilterIssueTypes",
       "type": "string",
       "label": "List of ISSUE TYPES to be filtered",
