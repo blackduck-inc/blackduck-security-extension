@@ -52,6 +52,7 @@ describe("Bridge CLI Tools Parameter test", () => {
             Object.defineProperty(inputs, 'POLARIS_FIXPR_MAXCOUNT', {value: ''})
             Object.defineProperty(inputs, 'POLARIS_FIXPR_FILTER_SEVERITIES', {value: []})
             Object.defineProperty(inputs, 'POLARIS_FIXPR_FILTER_ISSUETYPES', {value: ''})
+            Object.defineProperty(inputs, 'POLARIS_FIXPR_FILTER_CONFIDENCE', {value: ''})
             Object.defineProperty(inputs, 'POLARIS_FIXPR_USEUPGRADEGUIDANCE', {value: []})
             Object.defineProperty(inputs, 'AZURE_TOKEN', {value: ''})
             Object.defineProperty(inputs, 'COVERITY_BUILD_COMMAND', {value: ''})
@@ -636,6 +637,66 @@ describe("Bridge CLI Tools Parameter test", () => {
             expect(jsonData.data.polaris.fixpr.filter.issueTypes).to.be.contains('SCA');
             expect(jsonData.data.polaris.fixpr.filter.issueTypes).to.be.contains('SAST');
             expect(formattedCommand).contains('--stage polaris');
+        });
+
+        it('should success for polaris fix pr with filter confidence in any case', async function () {
+            Object.defineProperty(inputs, 'POLARIS_SERVER_URL', {value: 'https://test.com'})
+            Object.defineProperty(inputs, 'POLARIS_ACCESS_TOKEN', {value: 'token'})
+            Object.defineProperty(inputs, 'POLARIS_FIXPR_ENABLED', {value: 'true'})
+            Object.defineProperty(inputs, 'POLARIS_FIXPR_FILTER_CONFIDENCE', {value: 'medium'})
+            Object.defineProperty(inputs, 'AZURE_TOKEN', {value: 'token'})
+
+            const getStubVariable = sandbox.stub(taskLib, "getVariable")
+
+            getStubVariable.withArgs("System.TeamFoundationCollectionUri").returns("https://dev.azure.com/test-org/")
+            getStubVariable.withArgs("System.TeamProject").returns("test-project")
+            getStubVariable.withArgs("Build.Repository.Name").returns("test-repo")
+            getStubVariable.withArgs("Build.SourceBranch").returns("test-branch")
+
+            const formattedCommand = await bridgeToolsParameter.getFormattedCommandForPolaris();
+            const jsonString = fs.readFileSync(polarisStateFile, 'utf-8');
+            const jsonData = JSON.parse(jsonString);
+            expect(jsonData.data.polaris.fixpr.enabled).to.be.equals(true);
+            expect(jsonData.data.polaris.fixpr.filter.confidence).to.be.equals('Medium');
+            expect(formattedCommand).contains('--stage polaris');
+        });
+
+        it('should not send filter confidence for polaris fix pr when it is not set', async function () {
+            Object.defineProperty(inputs, 'POLARIS_SERVER_URL', {value: 'https://test.com'})
+            Object.defineProperty(inputs, 'POLARIS_ACCESS_TOKEN', {value: 'token'})
+            Object.defineProperty(inputs, 'POLARIS_FIXPR_ENABLED', {value: 'true'})
+            Object.defineProperty(inputs, 'AZURE_TOKEN', {value: 'token'})
+
+            const getStubVariable = sandbox.stub(taskLib, "getVariable")
+
+            getStubVariable.withArgs("System.TeamFoundationCollectionUri").returns("https://dev.azure.com/test-org/")
+            getStubVariable.withArgs("System.TeamProject").returns("test-project")
+            getStubVariable.withArgs("Build.Repository.Name").returns("test-repo")
+            getStubVariable.withArgs("Build.SourceBranch").returns("test-branch")
+
+            await bridgeToolsParameter.getFormattedCommandForPolaris();
+            const jsonString = fs.readFileSync(polarisStateFile, 'utf-8');
+            const jsonData = JSON.parse(jsonString);
+            expect(jsonData.data.polaris.fixpr.enabled).to.be.equals(true);
+            expect(jsonData.data.polaris.fixpr.filter).to.be.undefined;
+        });
+
+        it('should fail for polaris fix pr true and invalid filter confidence', async function () {
+            Object.defineProperty(inputs, 'POLARIS_SERVER_URL', {value: 'https://test.com'})
+            Object.defineProperty(inputs, 'POLARIS_ACCESS_TOKEN', {value: 'token'})
+            Object.defineProperty(inputs, 'POLARIS_FIXPR_ENABLED', {value: 'true'})
+            Object.defineProperty(inputs, 'POLARIS_FIXPR_FILTER_CONFIDENCE', {value: 'Critical'})
+            Object.defineProperty(inputs, 'AZURE_TOKEN', {value: 'token'})
+
+            let thrownError: Error | undefined;
+            try {
+                await bridgeToolsParameter.getFormattedCommandForPolaris();
+            } catch (e) {
+                thrownError = e as Error;
+            }
+            expect(thrownError).to.not.be.undefined;
+            expect(thrownError?.message).contains('Invalid value for '.concat(constants.POLARIS_FIXPR_FILTER_CONFIDENCE_KEY));
+            expect(thrownError?.message).contains(ErrorCode.INVALID_POLARIS_FIXPR_FILTER_CONFIDENCE.toString());
         });
     });
 
