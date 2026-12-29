@@ -2881,33 +2881,26 @@ class BridgeCliToolsParameter {
             const isPullRequest = (0, utility_1.isPullRequestEvent)(azurePrResponse);
             let coverityStreamName = inputs.COVERITY_STREAM_NAME;
             if (!coverityStreamName) {
+                const sourceBranchName = taskLib.getVariable(azure_1.AZURE_ENVIRONMENT_VARIABLES.AZURE_SOURCE_BRANCH) ||
+                    "";
+                let streamBranchName = sourceBranchName;
                 if (isPullRequest) {
+                    const buildReason = taskLib.getVariable(azure_1.AZURE_ENVIRONMENT_VARIABLES.AZURE_BUILD_REASON) ||
+                        "";
                     const pullRequestTargetBranchName = taskLib.getVariable(azure_1.AZURE_ENVIRONMENT_VARIABLES.AZURE_PULL_REQUEST_TARGET_BRANCH) ||
                         (azurePrResponse === null || azurePrResponse === void 0 ? void 0 : azurePrResponse.targetRefName) ||
                         "";
-                    coverityStreamName =
-                        azureRepositoryName && pullRequestTargetBranchName
-                            ? azureRepositoryName
-                                .concat("-")
-                                .concat((0, utility_1.extractBranchName)(pullRequestTargetBranchName))
-                            : "";
+                    // Manual-trigger PR scans fall back to the source branch when no target branch is available
+                    streamBranchName =
+                        pullRequestTargetBranchName ||
+                            (buildReason === azure_1.AZURE_BUILD_REASON.MANUAL ? sourceBranchName : "");
                 }
-                else {
-                    const buildReason = taskLib.getVariable(azure_1.AZURE_ENVIRONMENT_VARIABLES.AZURE_BUILD_REASON) ||
-                        "";
-                    if (buildReason === azure_1.AZURE_BUILD_REASON.MANUAL) {
-                        throw new Error("COVERITY_STREAM_NAME is mandatory for azure manual trigger"
-                            .concat(constants.SPACE)
-                            .concat(ErrorCodes_1.ErrorCode.REQUIRED_COVERITY_STREAM_NAME_FOR_MANUAL_TRIGGER.toString()));
-                    }
-                    const sourceBranchName = taskLib.getVariable(azure_1.AZURE_ENVIRONMENT_VARIABLES.AZURE_SOURCE_BRANCH) || "";
-                    coverityStreamName =
-                        azureRepositoryName && sourceBranchName
-                            ? azureRepositoryName
-                                .concat("-")
-                                .concat((0, utility_1.extractBranchName)(sourceBranchName))
-                            : "";
-                }
+                coverityStreamName =
+                    azureRepositoryName && streamBranchName
+                        ? azureRepositoryName
+                            .concat("-")
+                            .concat((0, utility_1.extractBranchName)(streamBranchName))
+                        : "";
                 taskLib.debug(`COVERITY_STREAM_NAME: ${coverityStreamName}`);
             }
             let covData = {
