@@ -817,7 +817,7 @@ describe("Bridge CLI Tools Parameter test", () => {
             expect(formattedCommand).contains('--input '.concat(coverityStateFile));
         });
 
-        it('should fail for coverity stream name for Manual trigger', async function () {
+        it('should use source branch for coverity stream name for Manual trigger without PR', async function () {
             Object.defineProperty(inputs, 'COVERITY_URL', {value: 'https://test.com'});
             Object.defineProperty(inputs, 'COVERITY_USER', {value: 'test-user'});
             Object.defineProperty(inputs, 'COVERITY_USER_PASSWORD', {value: 'password'});
@@ -825,14 +825,59 @@ describe("Bridge CLI Tools Parameter test", () => {
             const getStubVariable = sandbox.stub(taskLib, "getVariable");
 
             getStubVariable.withArgs(AZURE_ENVIRONMENT_VARIABLES.AZURE_REPOSITORY).returns("testRepo");
+            getStubVariable.withArgs(AZURE_ENVIRONMENT_VARIABLES.AZURE_SOURCE_BRANCH).returns("refs/heads/feature");
             getStubVariable.withArgs(AZURE_ENVIRONMENT_VARIABLES.AZURE_BUILD_REASON).returns(AZURE_BUILD_REASON.MANUAL);
 
+            await bridgeToolsParameter.getFormattedCommandForCoverity();
+            const jsonData = JSON.parse(fs.readFileSync(coverityStateFile, 'utf-8'));
+            expect(jsonData.data.coverity.connect.stream.name).to.be.equals('testRepo-feature');
+        });
+
+        it('should use PR target branch for coverity stream name for Manual trigger with PR', async function () {
+            Object.defineProperty(inputs, 'COVERITY_URL', {value: 'https://test.com'});
+            Object.defineProperty(inputs, 'COVERITY_USER', {value: 'test-user'});
+            Object.defineProperty(inputs, 'COVERITY_USER_PASSWORD', {value: 'password'});
+            Object.defineProperty(inputs, 'COVERITY_PRCOMMENT_ENABLED', {value: true});
+            Object.defineProperty(inputs, 'AZURE_TOKEN', {value: 'token'});
+
+            const getStubVariable = sandbox.stub(taskLib, "getVariable");
+            getStubVariable.withArgs(AZURE_ENVIRONMENT_VARIABLES.AZURE_REPOSITORY).returns("testRepo");
+            getStubVariable.withArgs(AZURE_ENVIRONMENT_VARIABLES.AZURE_SOURCE_BRANCH).returns("refs/heads/feature");
+            getStubVariable.withArgs(AZURE_ENVIRONMENT_VARIABLES.AZURE_BUILD_REASON).returns(AZURE_BUILD_REASON.MANUAL);
+            sandbox.stub(AzureService.prototype, 'getAzurePrResponseForManualTriggerFlow')
+                .resolves({pullRequestId: 5, targetRefName: 'refs/heads/main'});
+
             try {
-                const formattedCommand = await bridgeToolsParameter.getFormattedCommandForCoverity();
-            } catch (e) {
-                const errorObj = e as Error;
-                expect(errorObj.message).contains("COVERITY_STREAM_NAME is mandatory for azure manual trigger")
-                expect(errorObj.message).contains(ErrorCode.REQUIRED_COVERITY_STREAM_NAME_FOR_MANUAL_TRIGGER.toString());
+                await bridgeToolsParameter.getFormattedCommandForCoverity();
+                const jsonData = JSON.parse(fs.readFileSync(coverityStateFile, 'utf-8'));
+                expect(jsonData.data.coverity.connect.stream.name).to.be.equals('testRepo-main');
+            } finally {
+                Object.defineProperty(inputs, 'COVERITY_PRCOMMENT_ENABLED', {value: false});
+                Object.defineProperty(inputs, 'AZURE_TOKEN', {value: ''});
+            }
+        });
+
+        it('should fallback to source branch for coverity stream name for Manual trigger PR without target branch', async function () {
+            Object.defineProperty(inputs, 'COVERITY_URL', {value: 'https://test.com'});
+            Object.defineProperty(inputs, 'COVERITY_USER', {value: 'test-user'});
+            Object.defineProperty(inputs, 'COVERITY_USER_PASSWORD', {value: 'password'});
+            Object.defineProperty(inputs, 'COVERITY_PRCOMMENT_ENABLED', {value: true});
+            Object.defineProperty(inputs, 'AZURE_TOKEN', {value: 'token'});
+
+            const getStubVariable = sandbox.stub(taskLib, "getVariable");
+            getStubVariable.withArgs(AZURE_ENVIRONMENT_VARIABLES.AZURE_REPOSITORY).returns("testRepo");
+            getStubVariable.withArgs(AZURE_ENVIRONMENT_VARIABLES.AZURE_SOURCE_BRANCH).returns("refs/heads/feature");
+            getStubVariable.withArgs(AZURE_ENVIRONMENT_VARIABLES.AZURE_BUILD_REASON).returns(AZURE_BUILD_REASON.MANUAL);
+            sandbox.stub(AzureService.prototype, 'getAzurePrResponseForManualTriggerFlow')
+                .resolves({pullRequestId: 5});
+
+            try {
+                await bridgeToolsParameter.getFormattedCommandForCoverity();
+                const jsonData = JSON.parse(fs.readFileSync(coverityStateFile, 'utf-8'));
+                expect(jsonData.data.coverity.connect.stream.name).to.be.equals('testRepo-feature');
+            } finally {
+                Object.defineProperty(inputs, 'COVERITY_PRCOMMENT_ENABLED', {value: false});
+                Object.defineProperty(inputs, 'AZURE_TOKEN', {value: ''});
             }
         });
 

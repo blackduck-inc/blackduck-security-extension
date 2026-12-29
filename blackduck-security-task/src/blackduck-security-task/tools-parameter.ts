@@ -506,44 +506,31 @@ export class BridgeCliToolsParameter {
 
     let coverityStreamName = inputs.COVERITY_STREAM_NAME;
     if (!coverityStreamName) {
+      const sourceBranchName =
+        taskLib.getVariable(AZURE_ENVIRONMENT_VARIABLES.AZURE_SOURCE_BRANCH) ||
+        "";
+      let streamBranchName = sourceBranchName;
       if (isPullRequest) {
+        const buildReason =
+          taskLib.getVariable(AZURE_ENVIRONMENT_VARIABLES.AZURE_BUILD_REASON) ||
+          "";
         const pullRequestTargetBranchName =
           taskLib.getVariable(
             AZURE_ENVIRONMENT_VARIABLES.AZURE_PULL_REQUEST_TARGET_BRANCH,
           ) ||
           azurePrResponse?.targetRefName ||
           "";
-        coverityStreamName =
-          azureRepositoryName && pullRequestTargetBranchName
-            ? azureRepositoryName
-                .concat("-")
-                .concat(extractBranchName(pullRequestTargetBranchName))
-            : "";
-      } else {
-        const buildReason =
-          taskLib.getVariable(AZURE_ENVIRONMENT_VARIABLES.AZURE_BUILD_REASON) ||
-          "";
-        if (buildReason === AZURE_BUILD_REASON.MANUAL) {
-          throw new Error(
-            "COVERITY_STREAM_NAME is mandatory for azure manual trigger"
-              .concat(constants.SPACE)
-              .concat(
-                ErrorCode.REQUIRED_COVERITY_STREAM_NAME_FOR_MANUAL_TRIGGER.toString(),
-              ),
-          );
-        }
-
-        const sourceBranchName =
-          taskLib.getVariable(
-            AZURE_ENVIRONMENT_VARIABLES.AZURE_SOURCE_BRANCH,
-          ) || "";
-        coverityStreamName =
-          azureRepositoryName && sourceBranchName
-            ? azureRepositoryName
-                .concat("-")
-                .concat(extractBranchName(sourceBranchName))
-            : "";
+        // Manual-trigger PR scans fall back to the source branch when no target branch is available
+        streamBranchName =
+          pullRequestTargetBranchName ||
+          (buildReason === AZURE_BUILD_REASON.MANUAL ? sourceBranchName : "");
       }
+      coverityStreamName =
+        azureRepositoryName && streamBranchName
+          ? azureRepositoryName
+              .concat("-")
+              .concat(extractBranchName(streamBranchName))
+          : "";
       taskLib.debug(`COVERITY_STREAM_NAME: ${coverityStreamName}`);
     }
 
