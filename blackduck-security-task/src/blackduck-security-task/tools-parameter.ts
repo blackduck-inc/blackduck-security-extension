@@ -733,6 +733,22 @@ export class BridgeCliToolsParameter {
     const fixPRFilterConfidence = parseCommaSeparatedList(
       (inputs.POLARIS_FIXPR_FILTER_CONFIDENCE || []).join(","),
     );
+    if (
+      fixPRFilterConfidence.some(
+        (confidence) =>
+          !constants.POLARIS_FIXPR_FILTER_CONFIDENCE_VALUES.includes(
+            confidence.toUpperCase(),
+          ),
+      )
+    ) {
+      throw new Error(
+        INVALID_VALUE_ERROR.concat(
+          constants.POLARIS_FIXPR_FILTER_CONFIDENCE_KEY,
+        )
+          .concat(constants.SPACE)
+          .concat(ErrorCode.INVALID_POLARIS_FIXPR_FILTER_CONFIDENCE.toString()),
+      );
+    }
 
     if (
       fixPRFilterSeverities.length > 0 ||
