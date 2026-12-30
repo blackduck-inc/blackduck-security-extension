@@ -88,6 +88,7 @@ export const POLARIS_FIXPR_FILTER_CONFIDENCE_KEY =
   "polaris_fixpr_filter_confidence";
 export const POLARIS_FIXPR_FILTER_CONFIDENCE_KEY_CLASSIC_EDITOR =
   "polarisFixPrFilterConfidence";
+export const POLARIS_FIXPR_FILTER_CONFIDENCE_VALUES = ["HIGH", "MEDIUM", "LOW"];
 
 export const POLARIS_REPORTS_SARIF_CREATE_KEY = "polaris_reports_sarif_create";
 export const POLARIS_REPORTS_SARIF_CREATE_KEY_CLASSIC_EDITOR =
@@ -561,6 +562,10 @@ export const EXIT_CODE_MAP = new Map<string, string>([
   [
     ErrorCode.INVALID_POLARIS_FIXPR_MAXCOUNT.toString(),
     "Invalid value for polaris_fixpr_maxCount",
+  ],
+  [
+    ErrorCode.INVALID_POLARIS_FIXPR_FILTER_CONFIDENCE.toString(),
+    "Invalid value for polaris_fixpr_filter_confidence",
   ],
   [
     ErrorCode.MISSING_BOOLEAN_VALUE.toString(),

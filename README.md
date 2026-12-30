@@ -14,5 +14,20 @@ To use Black Duck Security Scan, please follow the steps below:
 [Coverity](https://docs.blackduck.com/r/bridge/latest/bridge-cli-guide/using-the-black-duck-security-scan-extension-with-coverity.html) <br/>
 3. For additional configuration options, visit the [Additional Azure Configuration](https://docs.blackduck.com/r/bridge/latest/bridge-cli-guide/additional-azure-devops-configuration.html) page.
 
+### Confidence-level filter for Polaris SAST Fix PR
+
+Use `polaris_fixpr_filter_confidence` (Classic Editor: *Confidence level(s) for SAST Fix PR*) to limit AI-generated Polaris SAST Fix PRs to fixes with the given confidence levels. It accepts a comma-separated list of `High`, `Medium` and `Low` (case-insensitive) and applies to SAST fixes only. When not set, it is not sent to Polaris and the default of `High` applies. Any other value fails the task before any issue is fetched.
+
+```yaml
+- task: BlackDuckSecurityScan@2
+  inputs:
+    polaris_server_url: $(POLARIS_SERVER_URL)
+    polaris_access_token: $(POLARIS_ACCESS_TOKEN)
+    polaris_assessment_types: 'SAST'
+    polaris_fixpr_enabled: true
+    polaris_fixpr_filter_confidence: 'High'
+    azure_token: $(System.AccessToken)
+```
+
 As an alternative to Black Duck Security Scan, you also have the option to use Bridge CLI. <br/>
 Detailed documentation for Bridge CLI can be found [here](https://docs.blackduck.com/r/bridge/latest/bridge-cli-guide/bridge-product-overview.html).

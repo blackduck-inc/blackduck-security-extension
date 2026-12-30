@@ -644,6 +644,66 @@ describe("Bridge CLI Tools Parameter test", () => {
             expect(formattedCommand).contains('--stage polaris');
         });
 
+        it('should success for polaris fix pr with case-insensitive confidence filter', async function () {
+            Object.defineProperty(inputs, 'POLARIS_SERVER_URL', {value: 'https://test.com'})
+            Object.defineProperty(inputs, 'POLARIS_ACCESS_TOKEN', {value: 'token'})
+            Object.defineProperty(inputs, 'POLARIS_FIXPR_ENABLED', {value: 'true'})
+            Object.defineProperty(inputs, 'POLARIS_FIXPR_FILTER_CONFIDENCE', {value: ['high', 'MEDIUM', ' Low ']})
+            Object.defineProperty(inputs, 'AZURE_TOKEN', {value: 'token'})
+
+            const getStubVariable = sandbox.stub(taskLib, "getVariable")
+
+            getStubVariable.withArgs("System.TeamFoundationCollectionUri").returns("https://dev.azure.com/test-org/")
+            getStubVariable.withArgs("System.TeamProject").returns("test-project")
+            getStubVariable.withArgs("Build.Repository.Name").returns("test-repo")
+            getStubVariable.withArgs("Build.SourceBranch").returns("test-branch")
+
+            const formattedCommand = await bridgeToolsParameter.getFormattedCommandForPolaris();
+            const jsonString = fs.readFileSync(polarisStateFile, 'utf-8');
+            const jsonData = JSON.parse(jsonString);
+            expect(jsonData.data.polaris.fixpr.filter.confidence).to.be.deep.equals(['high', 'MEDIUM', 'Low']);
+            expect(formattedCommand).contains('--stage polaris');
+        });
+
+        it('should not include confidence filter for polaris fix pr when not set', async function () {
+            Object.defineProperty(inputs, 'POLARIS_SERVER_URL', {value: 'https://test.com'})
+            Object.defineProperty(inputs, 'POLARIS_ACCESS_TOKEN', {value: 'token'})
+            Object.defineProperty(inputs, 'POLARIS_FIXPR_ENABLED', {value: 'true'})
+            Object.defineProperty(inputs, 'POLARIS_FIXPR_FILTER_CONFIDENCE', {value: []})
+            Object.defineProperty(inputs, 'AZURE_TOKEN', {value: 'token'})
+
+            const getStubVariable = sandbox.stub(taskLib, "getVariable")
+
+            getStubVariable.withArgs("System.TeamFoundationCollectionUri").returns("https://dev.azure.com/test-org/")
+            getStubVariable.withArgs("System.TeamProject").returns("test-project")
+            getStubVariable.withArgs("Build.Repository.Name").returns("test-repo")
+            getStubVariable.withArgs("Build.SourceBranch").returns("test-branch")
+
+            await bridgeToolsParameter.getFormattedCommandForPolaris();
+            const jsonString = fs.readFileSync(polarisStateFile, 'utf-8');
+            const jsonData = JSON.parse(jsonString);
+            expect(jsonData.data.polaris.fixpr.enabled).to.be.equals(true);
+            expect(jsonData.data.polaris.fixpr.filter?.confidence).to.be.undefined;
+        });
+
+        it('should fail for polaris fix pr with invalid confidence filter', async function () {
+            Object.defineProperty(inputs, 'POLARIS_SERVER_URL', {value: 'https://test.com'})
+            Object.defineProperty(inputs, 'POLARIS_ACCESS_TOKEN', {value: 'token'})
+            Object.defineProperty(inputs, 'POLARIS_FIXPR_ENABLED', {value: 'true'})
+            Object.defineProperty(inputs, 'POLARIS_FIXPR_FILTER_CONFIDENCE', {value: ['High', 'Critical']})
+            Object.defineProperty(inputs, 'AZURE_TOKEN', {value: 'token'})
+
+            let errorObj: Error | undefined;
+            try {
+                await bridgeToolsParameter.getFormattedCommandForPolaris();
+            } catch (e) {
+                errorObj = e as Error;
+            }
+            expect(errorObj).to.not.be.undefined;
+            expect(errorObj!.message).contains('Invalid value for '.concat(constants.POLARIS_FIXPR_FILTER_CONFIDENCE_KEY));
+            expect(errorObj!.message).contains(ErrorCode.INVALID_POLARIS_FIXPR_FILTER_CONFIDENCE.toString());
+        });
+
         it('should success for polaris pr comment with filter issue types', async function () {
             Object.defineProperty(inputs, 'POLARIS_SERVER_URL', {value: 'https://test.com'})
             Object.defineProperty(inputs, 'POLARIS_ACCESS_TOKEN', {value: 'token'})
